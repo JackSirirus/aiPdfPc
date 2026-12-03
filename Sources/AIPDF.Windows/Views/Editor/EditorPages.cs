@@ -18,7 +18,7 @@ public static class EditorPages
 
     /// <summary>本解析器覆盖的工具 id（与 backend/catalog.py 编辑内容组一致，不新增工具）。</summary>
     public static readonly IReadOnlyList<string> SupportedToolIds =
-        ["rotate", "numbers", "watermark", "crop", "edit", "forms"];
+        ["rotate", "numbers", "watermark", "crop", "edit", "forms", "resize_pages"];
 
     public static FrameworkElement? Resolve(Tool tool, EngineBridge? bridge)
     {
@@ -31,6 +31,7 @@ public static class EditorPages
             "crop" => Wire(new CropPage(), new CropViewModel(tool, Runner(bridge)), bridge),
             "edit" => Wire(new EditPage(), new EditViewModel(tool, Runner(bridge)), bridge),
             "forms" => Wire(new FormsPage(), new FormsViewModel(tool, Runner(bridge)), bridge),
+            "resize_pages" => Wire(new ResizePagesPage(), new ResizePagesViewModel(tool, Runner(bridge)), bridge),
             _ => null,
         };
     }

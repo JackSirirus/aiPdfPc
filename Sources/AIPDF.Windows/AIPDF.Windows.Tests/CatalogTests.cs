@@ -13,11 +13,11 @@ public sealed class CatalogTests
     private static IReadOnlyList<Tool> LoadCatalog() => ToolCatalog.Load();
 
     [Fact]
-    public void Load_Returns33Tools()
+    public void Load_Returns36Tools()
     {
         var tools = LoadCatalog();
 
-        Assert.Equal(33, tools.Count);
+        Assert.Equal(36, tools.Count);
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class CatalogTests
         Assert.Equal(
             new[] { "整理页面", "优化文件", "格式转换", "编辑内容", "安全保护", "工作流程" },
             groups.Select(g => g.Name).ToArray());
-        Assert.Equal(33, groups.Sum(g => g.Tools.Count));
+        Assert.Equal(36, groups.Sum(g => g.Tools.Count));
     }
 
     [Fact]
@@ -52,10 +52,10 @@ public sealed class CatalogTests
     {
         var expected = new Dictionary<string, int>
         {
-            ["整理页面"] = 6,
+            ["整理页面"] = 7,
             ["优化文件"] = 3,
-            ["格式转换"] = 12,
-            ["编辑内容"] = 6,
+            ["格式转换"] = 13,
+            ["编辑内容"] = 7,
             ["安全保护"] = 5,
             ["工作流程"] = 1,
         };

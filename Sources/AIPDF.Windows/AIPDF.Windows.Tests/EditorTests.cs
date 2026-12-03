@@ -411,7 +411,7 @@ public sealed class EditorNavigationTests
     public void SupportedToolIds_MatchCatalogEditorGroup()
     {
         Assert.Equal([.. EditorTestHost.CatalogEditorIds()], [.. EditorPages.SupportedToolIds]);
-        Assert.Equal(6, EditorPages.SupportedToolIds.Count);
+        Assert.Equal(7, EditorPages.SupportedToolIds.Count);
     }
 
     [Fact]

@@ -19,8 +19,8 @@ public static class PinyinInitials
     [
         KeyValuePair.Create('a', "安"),
         KeyValuePair.Create('b', "保别并板标比笔编表闭"),
-        KeyValuePair.Create('c', "出拆程藏裁除"),
-        KeyValuePair.Create('d', "单大定对度当打档读"),
+        KeyValuePair.Create('c', "出拆程藏裁除尺寸长"),
+        KeyValuePair.Create('d', "单大定对度当打档读多"),
         KeyValuePair.Create('f', "分复放翻"),
         KeyValuePair.Create('g', "关工格盖高"),
         KeyValuePair.Create('h', "划化合换护"),
@@ -33,10 +33,10 @@ public static class PinyinInitials
         KeyValuePair.Create('q', "全前取签"),
         KeyValuePair.Create('r', "容"),
         KeyValuePair.Create('s', "删双式手扫搜收水示索缩设识适锁"),
-        KeyValuePair.Create('t', "图头提添跳退"),
+        KeyValuePair.Create('t', "图头提添跳退统"),
         KeyValuePair.Create('w', "为文"),
         KeyValuePair.Create('x', "下修写小形新旋线许选"),
-        KeyValuePair.Create('y', "于优印压圆永演译页"),
+        KeyValuePair.Create('y', "于优印压圆永演译页一"),
         KeyValuePair.Create('z', "中作制字整章置转遮"),
     ]);
 

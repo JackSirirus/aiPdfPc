@@ -15,9 +15,9 @@ public sealed class MainViewModelTests
     {
         var vm = CreateViewModel();
 
-        Assert.Equal(33, vm.Tools.Count);
+        Assert.Equal(36, vm.Tools.Count);
         Assert.Equal(6, vm.Groups.Count);
-        Assert.Equal(33, vm.Groups.Sum(g => g.Tools.Count));
+        Assert.Equal(36, vm.Groups.Sum(g => g.Tools.Count));
         Assert.Null(vm.SelectedTool);
         Assert.Single(vm.ToolsView.GroupDescriptions);
     }
@@ -27,7 +27,7 @@ public sealed class MainViewModelTests
     {
         var vm = CreateViewModel();
 
-        Assert.Contains("33", vm.StatusText);
+        Assert.Contains("36", vm.StatusText);
         Assert.Contains("6", vm.StatusText);
         Assert.Contains("就绪", vm.StatusText);
     }

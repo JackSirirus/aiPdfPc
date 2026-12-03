@@ -658,3 +658,48 @@ public sealed partial class ScanViewModel : PageOrganizerViewModelBase
             ["perspective"] = Perspective ? "true" : "false",
         };
 }
+
+/// <summary>V5 多页合一（N-up 拼版）：拼版网格 / 纸张 / 方向 / 边框。</summary>
+public sealed partial class NupViewModel : PageOrganizerViewModelBase
+{
+    public NupViewModel(EngineBridge? bridge, Tool tool) : base(bridge, tool)
+    {
+        LayoutChoices = FieldChoices(tool, "layout", ["2up", "4up", "6up", "9up"]);
+        PaperChoices = FieldChoices(tool, "paper", ["a4", "letter", "auto"]);
+        OrientationChoices = FieldChoices(tool, "orientation", ["auto", "portrait", "landscape"]);
+        BorderChoices = FieldChoices(tool, "border", ["none", "thin"]);
+        _layout = FieldValue(tool, "layout") is { Length: > 0 } layout ? layout : LayoutChoices[0];
+        _paper = FieldValue(tool, "paper") is { Length: > 0 } paper ? paper : PaperChoices[0];
+        _orientation = FieldValue(tool, "orientation") is { Length: > 0 } orient ? orient : OrientationChoices[0];
+        _border = FieldValue(tool, "border") is { Length: > 0 } border ? border : BorderChoices[0];
+    }
+
+    public IReadOnlyList<string> LayoutChoices { get; }
+    public IReadOnlyList<string> PaperChoices { get; }
+    public IReadOnlyList<string> OrientationChoices { get; }
+    public IReadOnlyList<string> BorderChoices { get; }
+
+    [ObservableProperty]
+    private string _layout;
+
+    [ObservableProperty]
+    private string _paper;
+
+    [ObservableProperty]
+    private string _orientation;
+
+    [ObservableProperty]
+    private string _border;
+
+    protected override Dictionary<string, object?> BuildOptions()
+        => new Dictionary<string, object?>
+        {
+            ["layout"] = Layout,
+            ["paper"] = Paper,
+            ["orientation"] = Orientation,
+            ["border"] = Border,
+        };
+
+    private static IReadOnlyList<string> FieldChoices(Tool tool, string key, IReadOnlyList<string> fallback)
+        => tool.Fields.FirstOrDefault(f => f.Key == key)?.Choices is { Count: > 0 } choices ? choices : fallback;
+}

@@ -360,12 +360,12 @@ public sealed class StartPageTests
     }
 
     [Fact]
-    public void ToolGroups_ConsumeCatalog_SixGroups33Tools_ReadOnly()
+    public void ToolGroups_ConsumeCatalog_SixGroups36Tools_ReadOnly()
     {
         var catalog = RealCatalog();
         var vm = NewVm(catalog: catalog);
 
-        Assert.Equal(33, vm.Tools.Count);
+        Assert.Equal(36, vm.Tools.Count);
         Assert.Equal(6, vm.ToolGroups.Count);
         Assert.Equal(catalog.Count, vm.ToolGroups.Sum(group => group.Tools.Count));
 
@@ -392,7 +392,7 @@ public sealed class StartPageTests
     public void AllToolsToggleText_ReflectsExpansionState()
     {
         var vm = NewVm();
-        Assert.Contains("33 个工具", vm.AllToolsToggleText);
+        Assert.Contains("36 个工具", vm.AllToolsToggleText);
         vm.IsAllToolsExpanded = true;
         Assert.Equal("收起全部工具", vm.AllToolsToggleText);
     }

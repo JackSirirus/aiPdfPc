@@ -24,6 +24,7 @@ public sealed class ToolChannelsTests
         "pdf_to_images", "pdf_to_word", "pdf_to_ppt", "pdf_to_excel", "rotate",
         "numbers", "watermark", "unlock", "protect", "sign", "redact", "compare",
         "markdown", "translate_batch", "workflow",
+        "nup", "resize_pages", "pdf_to_long_image",
     ];
 
     private static readonly string[] ExpectedTempTab = ["crop", "edit", "forms"];
@@ -68,21 +69,21 @@ public sealed class ToolChannelsTests
             .GroupBy(ToolChannels.ChannelFor)
             .ToDictionary(group => group.Key, group => group.Select(t => t.Id).ToList());
 
-        Assert.Equal(33, tools.Count);
+        Assert.Equal(36, tools.Count);
         Assert.Equal(ExpectedRightDrawer.Length, byChannel[ToolChannel.RightDrawer].Count);
         Assert.Equal(ExpectedStartPage.Length, byChannel[ToolChannel.StartPage].Count);
         Assert.Equal(ExpectedWizard.Length, byChannel[ToolChannel.Wizard].Count);
         Assert.Equal(ExpectedTempTab.Length, byChannel[ToolChannel.TempTab].Count);
 
-        // 权威分布：起始页 6 / 右抽屉 2 / 向导 22 / 临时标签 3。
+        // 权威分布（V5 +3 向导工具）：起始页 6 / 右抽屉 2 / 向导 25 / 临时标签 3。
         Assert.Equal(6, byChannel[ToolChannel.StartPage].Count);
         Assert.Equal(2, byChannel[ToolChannel.RightDrawer].Count);
-        Assert.Equal(22, byChannel[ToolChannel.Wizard].Count);
+        Assert.Equal(25, byChannel[ToolChannel.Wizard].Count);
         Assert.Equal(3, byChannel[ToolChannel.TempTab].Count);
 
         var union = byChannel.Values.SelectMany(ids => ids).ToList();
-        Assert.Equal(33, union.Count); // 无工具落入两个通道（分组拆解后总数不变）
-        Assert.Equal(33, union.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(36, union.Count); // 无工具落入两个通道（分组拆解后总数不变）
+        Assert.Equal(36, union.Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(
             tools.Select(t => t.Id).OrderBy(id => id),
             union.OrderBy(id => id));

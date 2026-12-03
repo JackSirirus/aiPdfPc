@@ -360,6 +360,40 @@ public sealed partial class RotateViewModel : EditorToolViewModel
         => Pages = $"{startPage}-{endPage}";
 }
 
+/// <summary>V5 统一页面尺寸：目标尺寸 / 方向 / 页面范围照 catalog。</summary>
+public sealed partial class ResizePagesViewModel : EditorToolViewModel
+{
+    public ResizePagesViewModel(Tool tool, ExecuteEditorToolDelegate execute) : base(tool, execute)
+    {
+        PageSizes = FieldChoices("pageSize");
+        Orientations = FieldChoices("orientation");
+        _pageSize = OrDefault(FieldDefault("pageSize"), "a4");
+        _orientation = OrDefault(FieldDefault("orientation"), "auto");
+    }
+
+    [ObservableProperty]
+    private string _pageSize;
+
+    [ObservableProperty]
+    private string _orientation;
+
+    public IReadOnlyList<string> PageSizes { get; }
+
+    public IReadOnlyList<string> Orientations { get; }
+
+    public override Dictionary<string, object?> BuildOptions() => new()
+    {
+        ["pages"] = Pages,
+        ["pageSize"] = PageSize,
+        ["orientation"] = Orientation,
+    };
+
+    public override bool SupportsPageRangePrefill => true;
+
+    public override void PrefillPageRange(int startPage, int endPage)
+        => Pages = $"{startPage}-{endPage}";
+}
+
 /// <summary>添加页码：格式 / 起始编号 / 位置 / 字号照 catalog。</summary>
 public sealed partial class PageNumbersViewModel : EditorToolViewModel
 {

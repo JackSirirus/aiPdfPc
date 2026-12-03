@@ -60,8 +60,8 @@ public sealed class CommandPaletteTests
         var invoked = new List<string>();
         var items = CommandPaletteRegistry.BuildToolItems(tools, tool => invoked.Add(tool.Id));
 
-        Assert.Equal(33, items.Count);
-        Assert.Equal(33, items.Select(item => item.Id).Distinct().Count());
+        Assert.Equal(36, items.Count);
+        Assert.Equal(36, items.Select(item => item.Id).Distinct().Count());
         Assert.All(items, item => Assert.StartsWith(CommandPaletteRegistry.ToolIdPrefix, item.Id));
         Assert.All(items, item => Assert.Equal(CommandPaletteGroup.Tool, item.Group));
         Assert.All(items, item => Assert.False(string.IsNullOrWhiteSpace(item.Subtitle)));

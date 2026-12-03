@@ -28,7 +28,7 @@ public sealed class ConverterPageTests
 
     private static readonly string[] ConverterToolIds =
     {
-        "images_to_pdf", "pdf_to_images", "word_to_pdf", "ppt_to_pdf", "excel_to_pdf",
+        "images_to_pdf", "pdf_to_images", "pdf_to_long_image", "word_to_pdf", "ppt_to_pdf", "excel_to_pdf",
         "pdf_to_word", "pdf_to_ppt", "pdf_to_excel", "html_to_pdf", "pdfa", "markdown",
     };
 
@@ -72,9 +72,9 @@ public sealed class ConverterPageTests
     }
 
     [Fact]
-    public void TryCreate_AllElevenConverterPagesInstantiateLikeMainWindow()
+    public void TryCreate_AllTwelveConverterPagesInstantiateLikeMainWindow()
     {
-        Assert.Equal(11, ConverterToolIds.Length);
+        Assert.Equal(12, ConverterToolIds.Length);
 
         RunOnSta(() =>
         {

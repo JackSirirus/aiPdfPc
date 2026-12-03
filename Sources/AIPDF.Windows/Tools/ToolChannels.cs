@@ -83,6 +83,9 @@ public static class ToolChannels
         "markdown",
         "translate_batch",
         "workflow",
+        "nup",
+        "resize_pages",
+        "pdf_to_long_image",
     };
 
     /// <summary>

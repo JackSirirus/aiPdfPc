@@ -24,6 +24,7 @@ public static class ConverterPages
         {
             ImagesToPdfViewModel viewModel => new ImagesToPdfPage(viewModel),
             PdfToImagesViewModel viewModel => new PdfToImagesPage(viewModel),
+            PdfToLongImageViewModel viewModel => new PdfToLongImagePage(viewModel),
             WordToPdfViewModel viewModel => new WordToPdfPage(viewModel),
             PptToPdfViewModel viewModel => new PptToPdfPage(viewModel),
             ExcelToPdfViewModel viewModel => new ExcelToPdfPage(viewModel),

@@ -774,6 +774,66 @@ public sealed partial class PdfToImagesViewModel : ConverterToolViewModelBase
     };
 }
 
+/// <summary>V5 PDF 转长图：垂直拼接为单张 PNG/JPG 长图（页面范围 / 格式 / 分辨率 / 间距）。</summary>
+public sealed partial class PdfToLongImageViewModel : ConverterToolViewModelBase
+{
+    public PdfToLongImageViewModel(EngineBridge? bridge, Tool tool) : base(bridge, tool)
+    {
+        FormatChoices = FieldChoices(tool, "format", ["png", "jpg"]);
+        DpiChoices = FieldChoices(tool, "dpi", ["96", "144", "200"]);
+        _pagesText = FieldValue(tool, "pages");
+        _format = FieldValue(tool, "format") is { Length: > 0 } fmt ? fmt : FormatChoices[0];
+        _dpiText = FieldValue(tool, "dpi") is { Length: > 0 } dpi ? dpi : DpiChoices[1];
+        _gapText = FieldValue(tool, "gap") is { Length: > 0 } gap ? gap : "12";
+    }
+
+    public IReadOnlyList<string> FormatChoices { get; }
+
+    public IReadOnlyList<string> DpiChoices { get; }
+
+    [ObservableProperty]
+    private string _pagesText;
+
+    [ObservableProperty]
+    private string _format;
+
+    [ObservableProperty]
+    private string _dpiText;
+
+    [ObservableProperty]
+    private string _gapText;
+
+    public string PagesHelp => Tool.Fields.FirstOrDefault(f => f.Key == "pages")?.Help ?? "";
+
+    partial void OnPagesTextChanged(string value) => RefreshValidation();
+    partial void OnFormatChanged(string value) => RefreshValidation();
+    partial void OnDpiTextChanged(string value) => RefreshValidation();
+    partial void OnGapTextChanged(string value) => RefreshValidation();
+
+    protected override string? ValidateOptions()
+    {
+        if (PagesText.Trim().Length > 0 && ValidatePagesSpec(PagesText) is { } pageError)
+        {
+            return pageError;
+        }
+
+        if (!int.TryParse(GapText.Trim(), out var gap) || gap < 0 || gap > 200)
+        {
+            return "页面间距须为 0–200 之间的整数像素。";
+        }
+
+        return null;
+    }
+
+    protected override IReadOnlyDictionary<string, object?> BuildOptions() => new Dictionary<string, object?>
+    {
+        ["pages"] = PagesText.Trim(),
+        ["format"] = Format,
+        ["dpi"] = DpiText,
+        ["gap"] = GapText.Trim(),
+    };
+}
+
 /// <summary>Word 转 PDF：依赖 LibreOffice，无参数。</summary>
 public sealed partial class WordToPdfViewModel : ConverterToolViewModelBase
 {
@@ -976,6 +1036,7 @@ public static class ConverterToolPages
     {
         "images_to_pdf" => new ImagesToPdfViewModel(bridge, tool),
         "pdf_to_images" => new PdfToImagesViewModel(bridge, tool),
+        "pdf_to_long_image" => new PdfToLongImageViewModel(bridge, tool),
         "word_to_pdf" => new WordToPdfViewModel(bridge, tool),
         "ppt_to_pdf" => new PptToPdfViewModel(bridge, tool),
         "excel_to_pdf" => new ExcelToPdfViewModel(bridge, tool),

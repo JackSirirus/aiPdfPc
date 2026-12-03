@@ -27,7 +27,7 @@ public sealed class WizardToolAdapterTests
             .OrderBy(id => id, StringComparer.Ordinal)
             .ToArray();
 
-        Assert.Equal(22, wizardIds.Length); // 通道分布回归：向导 22
+        Assert.Equal(25, wizardIds.Length); // 通道分布回归：向导 25（V5 +3）
 
         foreach (var id in wizardIds)
         {
@@ -396,6 +396,9 @@ public sealed class WizardToolAdapterTests
             "compare" => new CompareViewModel(bridge, tool),
             "translate_batch" => new TranslationBatchViewModel(bridge, tool),
             "workflow" => new WorkflowToolViewModel(bridge, ToolCatalog.Load(), catalogTool: tool),
+            "nup" => new NupViewModel(bridge, tool),
+            "resize_pages" => new ResizePagesViewModel(tool, NoopEditor),
+            "pdf_to_long_image" => new PdfToLongImageViewModel(bridge, tool),
             _ => throw new ArgumentOutOfRangeException(nameof(id), id, "非向导工具"),
         };
     }
