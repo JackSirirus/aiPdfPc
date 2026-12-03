@@ -628,7 +628,7 @@ class EngineTests(unittest.TestCase):
         """V4 T9a：list_annotations 不进 BY_ID、也不进 ANNOTATION_OPERATIONS（写路径）。"""
         self.assertNotIn("list_annotations",engine.BY_ID)
         self.assertNotIn("list_annotations",engine.ANNOTATION_OPERATIONS)
-        self.assertEqual(len(engine.BY_ID),33)
+        self.assertEqual(len(engine.BY_ID),36)
 
     def test_text_markup_opacity_passthrough(self):
         """V4 T9：属性面板改不透明度 → 引擎透传 set_opacity（文本标记）。"""
@@ -766,11 +766,11 @@ class EngineTests(unittest.TestCase):
     def test_export_annotations_stays_out_of_catalog(self):
         """V4 T11：export_annotations 不进 BY_ID（工具目录仍 33）。"""
         self.assertNotIn("export_annotations",engine.BY_ID)
-        self.assertEqual(len(engine.BY_ID),33)
+        self.assertEqual(len(engine.BY_ID),36)
 
     def test_annotation_operations_stay_out_of_catalog(self):
         # 批注 handler 不得进 BY_ID（v1.1 目录为 33，含 translate_batch）
-        self.assertEqual(len(engine.BY_ID),33)
+        self.assertEqual(len(engine.BY_ID),36)
         for op in engine.ANNOTATION_OPERATIONS:
             self.assertNotIn(op,engine.BY_ID)
         self.assertIn("add_ink_annot",engine.ANNOTATION_OPERATIONS)
@@ -956,7 +956,7 @@ class EngineTests(unittest.TestCase):
         with self.pdf(result) as d:self.assertEqual(len(d),1);self.assertEqual(d[0].rotation,90);self.assertFalse(d.needs_pass)
 
     def test_removed_ai_tools_and_offline_health(self):
-        self.assertEqual(len(engine.BY_ID),33)
+        self.assertEqual(len(engine.BY_ID),36)
         self.assertEqual(engine.BY_ID["markdown"]["category"],"格式转换")
         # v1.1：翻译正式纳入范围。目录 id 为 translate_batch，请求 operation 为
         # translate，专用 dispatch 处理，二者都不应被当成「未知的工具」。
@@ -973,6 +973,70 @@ class EngineTests(unittest.TestCase):
         self.assertTrue(status["ok"])
         self.assertNotIn("models",status)
         self.assertNotIn("ollama",status)
+
+    def test_v5_nup_pdf(self):
+        if sys.platform != "win32":
+            self.skipTest("Windows-only additive tool")
+        five_pages = self.root / "five.pdf"
+        doc = fitz.open()
+        for i in range(5):
+            p = doc.new_page(width=400, height=600)
+            p.insert_text((36, 72), f"Page {i + 1}")
+        doc.save(five_pages); doc.close()
+
+        res2 = self.run_tool("nup", {"layout": "2up", "paper": "a4", "orientation": "auto", "border": "thin"}, [five_pages])
+        with self.pdf(res2) as out:
+            self.assertEqual(len(out), 3)
+            self.assertGreater(out[0].rect.width, out[0].rect.height)
+
+        res4 = self.run_tool("nup", {"layout": "4up", "paper": "a4", "orientation": "portrait"}, [five_pages])
+        with self.pdf(res4) as out:
+            self.assertEqual(len(out), 2)
+            self.assertLess(out[0].rect.width, out[0].rect.height)
+
+        with self.assertRaisesRegex(engine.UserError, "拼版方式"):
+            self.run_tool("nup", {"layout": "8up"}, [five_pages])
+
+    def test_v5_resize_pages_pdf(self):
+        if sys.platform != "win32":
+            self.skipTest("Windows-only additive tool")
+        mixed = self.root / "mixed.pdf"
+        doc = fitz.open()
+        doc.new_page(width=300, height=500).insert_text((20, 40), "Small")
+        doc.new_page(width=900, height=700).insert_text((20, 40), "Wide")
+        doc.save(mixed); doc.close()
+
+        res = self.run_tool("resize_pages", {"pageSize": "a4", "orientation": "portrait"}, [mixed])
+        with self.pdf(res) as out:
+            self.assertEqual(len(out), 2)
+            for page in out:
+                self.assertAlmostEqual(page.rect.width, 595.0, delta=1.0)
+                self.assertAlmostEqual(page.rect.height, 842.0, delta=1.0)
+
+        partial = self.run_tool("resize_pages", {"pages": "1", "pageSize": "letter", "orientation": "portrait"}, [mixed])
+        with self.pdf(partial) as out:
+            self.assertAlmostEqual(out[0].rect.width, 612.0, delta=1.0)
+            self.assertAlmostEqual(out[1].rect.width, 900.0, delta=1.0)
+
+        with self.assertRaisesRegex(engine.UserError, "不支持的目标纸张尺寸"):
+            self.run_tool("resize_pages", {"pageSize": "b99"}, [mixed])
+
+    def test_v5_pdf_to_long_image(self):
+        if sys.platform != "win32":
+            self.skipTest("Windows-only additive tool")
+        res_png = self.run_tool("pdf_to_long_image", {"pages": "1-2", "format": "png", "dpi": "96", "gap": "10"})
+        out_png = Path(res_png["outputs"][0])
+        self.assertEqual(out_png.suffix.lower(), ".png")
+        with Image.open(out_png) as img:
+            self.assertGreater(img.width, 100)
+            self.assertGreater(img.height, img.width)
+
+        res_jpg = self.run_tool("pdf_to_long_image", {"pages": "1", "format": "jpg", "dpi": "96", "gap": "0"})
+        out_jpg = Path(res_jpg["outputs"][0])
+        self.assertEqual(out_jpg.suffix.lower(), ".jpg")
+
+        with self.assertRaisesRegex(engine.UserError, "图片格式"):
+            self.run_tool("pdf_to_long_image", {"format": "bmp"})
 
     def test_worker_json_protocol(self):
         for op in ["rotate","pdf_to_word","pdf_to_excel","markdown"]:

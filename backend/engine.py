@@ -1456,7 +1456,7 @@ def office_convert(source, outdir, pdfa=None):
         if sys.platform == "win32":
             raise UserError("此转换需要 LibreOffice。请安装 LibreOffice 并确保 soffice.exe 可被找到，或用 AIPDF_OFFICE 环境变量指定路径后重试。")
         raise UserError("此转换需要 LibreOffice。请将 LibreOffice 安装到“应用程序”文件夹后重试。")
-    with tempfile.TemporaryDirectory(prefix="aipdf-office-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="aipdf-office-", ignore_cleanup_errors=(sys.platform == "win32")) as tmp:
         profile = Path(tmp) / "profile"
         target = Path(tmp) / "output"
         target.mkdir()
@@ -1464,9 +1464,21 @@ def office_convert(source, outdir, pdfa=None):
         if pdfa:
             version = {"1b": 1, "2b": 2, "3b": 3}[pdfa]
             fmt = 'pdf:draw_pdf_Export:' + json.dumps({"SelectPdfVersion": {"type": "long", "value": str(version)}})
-        run_process([executable, f"-env:UserInstallation={profile.as_uri()}", "--headless", "--nologo", "--nodefault", "--norestore",
-                     "--convert-to", fmt, "--outdir", target, source], timeout=300)
+        runner = executable
+        extra_args = []
+        if sys.platform == "win32":
+            # Windows：soffice.com 为同步控制台入口（soffice.exe 为 GUI 启动器可能提前返回），
+            # 加 --nofirststartwizard 避免全新 UserInstallation 首次建档空转。
+            com_candidate = Path(executable).with_suffix(".com")
+            if Path(executable).suffix.lower() == ".exe" and com_candidate.is_file():
+                runner = str(com_candidate)
+            extra_args = ["--nofirststartwizard"]
+        cmd = [runner, f"-env:UserInstallation={profile.as_uri()}", "--headless", "--nologo", "--nodefault", "--norestore", *extra_args, "--convert-to", fmt, "--outdir", target, source]
+        run_process(cmd, timeout=300)
         output = target / (Path(source).stem + ".pdf")
+        if not output.is_file() and sys.platform == "win32":
+            # LibreOffice 在 Windows 新建 UserInstallation 时偶发首次退出不落盘，复用已建 profile 重试一次。
+            run_process(cmd, timeout=300)
         if not output.is_file():
             raise UserError("Office 引擎没有生成 PDF。请检查文件是否加密、损坏或无法打开。")
         with fitz.open(output) as check:
@@ -1820,6 +1832,145 @@ def url_to_pdf(url,dest):
     return [dest]
 
 
+_PAPER_SIZES_PT = {
+    "a3": (842.0, 1191.0),
+    "a4": (595.0, 842.0),
+    "a5": (420.0, 595.0),
+    "letter": (612.0, 792.0),
+}
+_LONG_IMAGE_MAX_HEIGHT = 32000
+
+
+def _resolve_target_size(paper_key, orientation, reference_rect):
+    key = str(paper_key or "a4").strip().lower()
+    if key in ("auto", "first"):
+        w, h = float(reference_rect.width), float(reference_rect.height)
+    elif key in _PAPER_SIZES_PT:
+        w, h = _PAPER_SIZES_PT[key]
+    else:
+        raise UserError("不支持的目标纸张尺寸。")
+    orient = str(orientation or "auto").strip().lower()
+    short_side, long_side = min(w, h), max(w, h)
+    if orient == "portrait":
+        return short_side, long_side
+    if orient == "landscape":
+        return long_side, short_side
+    if orient == "auto":
+        return (long_side, short_side) if reference_rect.width > reference_rect.height else (short_side, long_side)
+    raise UserError("不支持的纸张方向。")
+
+
+def _win_nup_pdf(doc, options, dest):
+    """V5：Windows 增量工具——多页合一（N-up 矢量拼版）。"""
+    layout = str(options.get("layout", "2up")).strip().lower()
+    grid_map = {"2up": (2, 1), "4up": (2, 2), "6up": (3, 2), "9up": (3, 3)}
+    if layout not in grid_map:
+        raise UserError("拼版方式仅支持 2up、4up、6up 或 9up。")
+    cols, rows = grid_map[layout]
+    per_sheet = cols * rows
+    paper = str(options.get("paper", "a4")).strip().lower()
+    orient = str(options.get("orientation", "auto")).strip().lower()
+    if orient == "auto":
+        orient = "landscape" if layout in ("2up", "6up") else "portrait"
+    if orient == "portrait" and cols > rows:
+        cols, rows = rows, cols
+    border = str(options.get("border", "none")).strip().lower()
+    if border not in ("none", "thin"):
+        raise UserError("页面边框仅支持 none 或 thin。")
+
+    ref_rect = doc[0].rect if len(doc) > 0 else fitz.Rect(0, 0, 595, 842)
+    sheet_w, sheet_h = _resolve_target_size(paper, orient, ref_rect)
+    margin = 18.0
+    gutter = 10.0
+    cell_w = (sheet_w - 2 * margin - (cols - 1) * gutter) / cols
+    cell_h = (sheet_h - 2 * margin - (rows - 1) * gutter) / rows
+
+    output = fitz.open()
+    try:
+        total = len(doc)
+        for start in range(0, total, per_sheet):
+            sheet = output.new_page(width=sheet_w, height=sheet_h)
+            for slot in range(per_sheet):
+                src_idx = start + slot
+                if src_idx >= total:
+                    break
+                r, c = divmod(slot, cols)
+                x0 = margin + c * (cell_w + gutter)
+                y0 = margin + r * (cell_h + gutter)
+                cell = fitz.Rect(x0, y0, x0 + cell_w, y0 + cell_h)
+                sheet.show_pdf_page(cell, doc, src_idx, keep_proportion=True)
+                if border == "thin":
+                    sheet.draw_rect(cell, color=(0.75, 0.75, 0.75), width=0.5)
+        save_pdf(output, dest)
+    finally:
+        output.close()
+    return [dest]
+
+
+def _win_resize_pages_pdf(doc, selected, options, dest):
+    """V5：Windows 增量工具——统一页面尺寸（等比居中，不拉伸变形）。"""
+    page_size = str(options.get("pageSize", "a4")).strip().lower()
+    orientation = str(options.get("orientation", "auto")).strip().lower()
+    first_rect = doc[0].rect if len(doc) > 0 else fitz.Rect(0, 0, 595, 842)
+    selected_set = set(selected)
+    output = fitz.open()
+    try:
+        for i in range(len(doc)):
+            src_rect = doc[i].rect
+            if i not in selected_set:
+                output.insert_pdf(doc, from_page=i, to_page=i)
+                continue
+            ref = first_rect if page_size == "first" else src_rect
+            target_w, target_h = _resolve_target_size(page_size, orientation, ref)
+            new_page = output.new_page(width=target_w, height=target_h)
+            new_page.show_pdf_page(fitz.Rect(0, 0, target_w, target_h), doc, i, keep_proportion=True)
+        save_pdf(output, dest)
+    finally:
+        output.close()
+    return [dest]
+
+
+def _win_pdf_to_long_image(doc, selected, options, out, stem):
+    """V5：Windows 增量工具——PDF 转长图（垂直拼接，带总高度防 OOM 保护）。"""
+    fmt = str(options.get("format", "png")).strip().lower()
+    if fmt == "jpeg":
+        fmt = "jpg"
+    if fmt not in ("png", "jpg"):
+        raise UserError("图片格式仅支持 png 或 jpg。")
+    dpi = int(number(options, "dpi", 144, 72, 300))
+    gap = int(number(options, "gap", 12, 0, 200))
+    scale = dpi / 72.0
+    if not selected:
+        raise UserError("没有可导出的页面。")
+
+    widths, heights = [], []
+    for idx in selected:
+        r = doc[idx].rect
+        widths.append(max(1, int(round(r.width * scale))))
+        heights.append(max(1, int(round(r.height * scale))))
+    canvas_w = max(widths)
+    canvas_h = sum(heights) + gap * max(0, len(selected) - 1)
+    if canvas_h > _LONG_IMAGE_MAX_HEIGHT:
+        raise UserError(f"长图总高度 {canvas_h}px 超过上限 {_LONG_IMAGE_MAX_HEIGHT}px，请缩小页码范围或降低分辨率。")
+
+    canvas = Image.new("RGB", (canvas_w, canvas_h), (255, 255, 255))
+    y_offset = 0
+    for idx in selected:
+        pix = doc[idx].get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+        tile = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+        x_offset = max(0, (canvas_w - tile.width) // 2)
+        canvas.paste(tile, (x_offset, y_offset))
+        y_offset += tile.height + gap
+
+    ext = "png" if fmt == "png" else "jpg"
+    target = out / f"{stem}-long.{ext}"
+    if fmt == "png":
+        canvas.save(target, format="PNG")
+    else:
+        canvas.save(target, format="JPEG", quality=92)
+    return [target]
+
+
 def single_pdf(operation, source, options, out, index):
     stem=f"{index:02d}-"+("网页" if source.startswith(("https://","http://")) else Path(source).stem)
     dest=out/f"{stem}-{operation}.pdf"
@@ -1861,6 +2012,14 @@ def single_pdf(operation, source, options, out, index):
     doc=open_pdf(source,options.get("password",""))
     try:
         selected=parse_pages(options.get("pages",""),len(doc),duplicates=operation=="organize")
+        if operation in ("nup", "resize_pages", "pdf_to_long_image"):
+            if sys.platform != "win32":
+                raise UserError("此工具当前仅在 Windows 平台启用。")
+            if operation == "nup":
+                return _win_nup_pdf(doc, options, dest)
+            if operation == "resize_pages":
+                return _win_resize_pages_pdf(doc, selected, options, dest)
+            return _win_pdf_to_long_image(doc, selected, options, out, stem)
         if operation=="split":
             ranges=options.get("ranges", "").replace("；",";")
             groups=[parse_pages(s,len(doc)) for s in ranges.split(";")] if ranges.strip() else [[i] for i in range(len(doc))]

@@ -147,6 +147,69 @@
     "dependency": "vision"
   },
   {
+    "id": "nup",
+    "name": "多页合一",
+    "subtitle": "把多页按网格拼合到同一张纸上",
+    "category": "整理页面",
+    "icon": "rectangle.grid.2x2",
+    "fields": [
+      {
+        "key": "layout",
+        "label": "拼版方式",
+        "value": "2up",
+        "kind": "choice",
+        "choices": [
+          "2up",
+          "4up",
+          "6up",
+          "9up"
+        ],
+        "help": ""
+      },
+      {
+        "key": "paper",
+        "label": "目标纸张",
+        "value": "a4",
+        "kind": "choice",
+        "choices": [
+          "a4",
+          "letter",
+          "auto"
+        ],
+        "help": ""
+      },
+      {
+        "key": "orientation",
+        "label": "纸张方向",
+        "value": "auto",
+        "kind": "choice",
+        "choices": [
+          "auto",
+          "portrait",
+          "landscape"
+        ],
+        "help": ""
+      },
+      {
+        "key": "border",
+        "label": "页面边框",
+        "value": "none",
+        "kind": "choice",
+        "choices": [
+          "none",
+          "thin"
+        ],
+        "help": ""
+      }
+    ],
+    "extensions": [
+      "pdf"
+    ],
+    "multiple": true,
+    "note": "按原页序将多页等比缩放排入同一页，适合讲义打印或对照阅览。",
+    "dependency": ""
+  },
+  {
     "id": "compress",
     "name": "压缩 PDF",
     "subtitle": "减小体积，方便保存和分享",
@@ -326,6 +389,60 @@
     ],
     "multiple": true,
     "note": "",
+    "dependency": ""
+  },
+  {
+    "id": "pdf_to_long_image",
+    "name": "PDF 转长图",
+    "subtitle": "将多个页面垂直拼接为一张长图",
+    "category": "格式转换",
+    "icon": "photo.on.rectangle.angled",
+    "fields": [
+      {
+        "key": "pages",
+        "label": "页面范围",
+        "value": "",
+        "kind": "text",
+        "choices": [],
+        "help": "留空为全部；例如 1-3,5。排列页面时按输入顺序处理。"
+      },
+      {
+        "key": "format",
+        "label": "图片格式",
+        "value": "png",
+        "kind": "choice",
+        "choices": [
+          "png",
+          "jpg"
+        ],
+        "help": ""
+      },
+      {
+        "key": "dpi",
+        "label": "分辨率",
+        "value": "144",
+        "kind": "choice",
+        "choices": [
+          "96",
+          "144",
+          "200"
+        ],
+        "help": ""
+      },
+      {
+        "key": "gap",
+        "label": "页面间距（像素）",
+        "value": "12",
+        "kind": "number",
+        "choices": [],
+        "help": ""
+      }
+    ],
+    "extensions": [
+      "pdf"
+    ],
+    "multiple": true,
+    "note": "适合分享到移动端的连续长图；为防止内存溢出，单张长图总高度限制在 32000 像素以内。",
     "dependency": ""
   },
   {
@@ -913,6 +1030,55 @@
     ],
     "multiple": false,
     "note": "导入文件后自动读取字段。填写保留交互性；新建模式在框选位置创建字段。",
+    "dependency": ""
+  },
+  {
+    "id": "resize_pages",
+    "name": "统一页面尺寸",
+    "subtitle": "把混杂大小的页面等比居中缩放到统一纸张",
+    "category": "编辑内容",
+    "icon": "aspectratio",
+    "fields": [
+      {
+        "key": "pages",
+        "label": "页面范围",
+        "value": "",
+        "kind": "text",
+        "choices": [],
+        "help": "留空为全部；例如 1-3,5。排列页面时按输入顺序处理。"
+      },
+      {
+        "key": "pageSize",
+        "label": "目标尺寸",
+        "value": "a4",
+        "kind": "choice",
+        "choices": [
+          "a4",
+          "a3",
+          "a5",
+          "letter",
+          "first"
+        ],
+        "help": ""
+      },
+      {
+        "key": "orientation",
+        "label": "方向",
+        "value": "auto",
+        "kind": "choice",
+        "choices": [
+          "auto",
+          "portrait",
+          "landscape"
+        ],
+        "help": ""
+      }
+    ],
+    "extensions": [
+      "pdf"
+    ],
+    "multiple": true,
+    "note": "保持原页面纵横比不变，居中放入目标尺寸，不会拉伸变形。",
     "dependency": ""
   },
   {
