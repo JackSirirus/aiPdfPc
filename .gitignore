@@ -23,3 +23,8 @@ memory/
 
 # Playwright
 .playwright/
+
+
+# Clean-room captures and scratch workspace
+captures/
+.scratch/
