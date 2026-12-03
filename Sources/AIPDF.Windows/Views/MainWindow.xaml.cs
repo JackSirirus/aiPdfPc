@@ -47,6 +47,9 @@ public partial class MainWindow : Window, ISessionRestoreTarget
     /// <summary>命令面板命令（Ctrl+K 全局快捷键；V4 T6）。</summary>
     public static readonly RoutedCommand CommandPaletteCommand = new(nameof(CommandPaletteCommand), typeof(MainWindow));
 
+    /// <summary>打开设置命令（Ctrl+, 全局快捷键；V5 T1）。</summary>
+    public static readonly RoutedCommand OpenSettingsCommand = new(nameof(OpenSettingsCommand), typeof(MainWindow));
+
     /// <summary>标签宿主：多标签核心逻辑（同路径去重【D14】/页面实例缓存【D16】/增删）。</summary>
     private TabHostViewModel TabHost { get; } = new();
 
@@ -2438,6 +2441,12 @@ public partial class MainWindow : Window, ISessionRestoreTarget
     // ---- V4 T6：命令面板（Ctrl+K） ----
 
     /// <summary>Ctrl+K：切换命令面板；打开前重建条目（工具集/文档状态可能已变化）。</summary>
+    /// <summary>Ctrl+,：打开设置对话框（复用顶栏菜单入口）。</summary>
+    private void OnOpenSettingsExecuted(object sender, ExecutedRoutedEventArgs e)
+    {
+        OnSettingsMenuItemClick(sender, e);
+    }
+
     private void OnCommandPaletteExecuted(object sender, ExecutedRoutedEventArgs e)
     {
         if (CommandPalette.IsOpen)
@@ -2722,6 +2731,7 @@ public partial class MainWindow : Window, ISessionRestoreTarget
             [ShortcutRegistry.Print] = PrintCommand,
             [ShortcutRegistry.AddBookmark] = AddBookmarkCommand,
             [ShortcutRegistry.CommandPalette] = CommandPaletteCommand,
+            [ShortcutRegistry.OpenSettings] = OpenSettingsCommand,
         };
 
     /// <summary>当前生效手势（动作 Id → 手势），供代码分支（Ctrl+G）匹配。</summary>

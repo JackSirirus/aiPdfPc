@@ -40,6 +40,8 @@
                         Executed="OnAddBookmarkExecuted" />
         <CommandBinding Command="{x:Static views:MainWindow.CommandPaletteCommand}"
                         Executed="OnCommandPaletteExecuted" />
+        <CommandBinding Command="{x:Static views:MainWindow.OpenSettingsCommand}"
+                        Executed="OnOpenSettingsExecuted" />
     </Window.CommandBindings>
 
     <Window.Resources>
@@ -501,6 +503,7 @@
                                               AutomationProperties.Name="工具箱" />
                                     <Separator />
                                     <MenuItem Header="设置"
+                                              InputGestureText="Ctrl+,"
                                               Click="OnSettingsMenuItemClick"
                                               AutomationProperties.Name="设置" />
                                     <MenuItem Header="关于·许可"

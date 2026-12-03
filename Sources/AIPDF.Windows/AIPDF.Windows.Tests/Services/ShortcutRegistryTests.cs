@@ -15,13 +15,13 @@ namespace AIPDF.Windows.Tests.Services;
 public sealed class ShortcutRegistryTests
 {
     [Fact]
-    public void Actions_CoverAllSixCustomizableShortcuts_WithUniqueIdsAndGestures()
+    public void Actions_CoverAllSevenCustomizableShortcuts_WithUniqueIdsAndGestures()
     {
-        // 口径守卫：可自定义的是 5 个 KeyBinding（Ctrl+F/W/P/B/K）+ 1 个代码分支（Ctrl+G）。
+        // 口径守卫：可自定义的是 6 个 KeyBinding（Ctrl+F/W/P/B/K/OemComma）+ 1 个代码分支（Ctrl+G）。
         // 这个数量若因新增快捷键而变化，必须同步更新计划与设置页——故在此锁死。
-        Assert.Equal(6, ShortcutRegistry.Actions.Count);
-        Assert.Equal(6, ShortcutRegistry.Actions.Select(action => action.Id).Distinct().Count());
-        Assert.Equal(6, ShortcutRegistry.Actions.Select(action => action.DefaultGesture).Distinct().Count());
+        Assert.Equal(7, ShortcutRegistry.Actions.Count);
+        Assert.Equal(7, ShortcutRegistry.Actions.Select(action => action.Id).Distinct().Count());
+        Assert.Equal(7, ShortcutRegistry.Actions.Select(action => action.DefaultGesture).Distinct().Count());
 
         Assert.Equal("Ctrl+F", ShortcutRegistry.DefaultFor(ShortcutRegistry.FullTextSearch));
         Assert.Equal("Ctrl+W", ShortcutRegistry.DefaultFor(ShortcutRegistry.CloseTab));
@@ -29,6 +29,7 @@ public sealed class ShortcutRegistryTests
         Assert.Equal("Ctrl+B", ShortcutRegistry.DefaultFor(ShortcutRegistry.AddBookmark));
         Assert.Equal("Ctrl+K", ShortcutRegistry.DefaultFor(ShortcutRegistry.CommandPalette));
         Assert.Equal("Ctrl+G", ShortcutRegistry.DefaultFor(ShortcutRegistry.GoToPage));
+        Assert.Equal("Ctrl+OemComma", ShortcutRegistry.DefaultFor(ShortcutRegistry.OpenSettings));
 
         // 每个动作都要有展示名（冲突文案与设置页依赖它）
         Assert.All(ShortcutRegistry.Actions, action => Assert.False(string.IsNullOrWhiteSpace(action.Label)));
@@ -43,6 +44,8 @@ public sealed class ShortcutRegistryTests
     [InlineData("Alt+F4", "Alt+F4")]
     [InlineData("F5", "F5")]            // 功能键允许无修饰键
     [InlineData("Ctrl+Alt+Delete", "Ctrl+Alt+Delete")]
+    [InlineData("Ctrl+,", "Ctrl+OemComma")]
+    [InlineData("ctrl+oemcomma", "Ctrl+OemComma")]
     public void NormalizeGesture_AcceptsValidGestures(string input, string expected)
         => Assert.Equal(expected, ShortcutRegistry.NormalizeGesture(input));
 

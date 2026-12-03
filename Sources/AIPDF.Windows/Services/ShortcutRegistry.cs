@@ -36,6 +36,7 @@ public static class ShortcutRegistry
     public const string AddBookmark = "addBookmark";
     public const string CommandPalette = "commandPalette";
     public const string GoToPage = "goToPage";
+    public const string OpenSettings = "openSettings";
 
     /// <summary>全部可自定义动作（顺序即设置页展示顺序）。</summary>
     public static IReadOnlyList<ShortcutAction> Actions { get; } =
@@ -46,6 +47,7 @@ public static class ShortcutRegistry
         new(AddBookmark, "收藏当前页", "Ctrl+B"),
         new(CommandPalette, "命令面板", "Ctrl+K"),
         new(GoToPage, "跳转到指定页", "Ctrl+G"),
+        new(OpenSettings, "打开设置", "Ctrl+OemComma"),
     ];
 
     /// <summary>动作 Id → 默认手势。</summary>
@@ -73,7 +75,13 @@ public static class ShortcutRegistry
 
         try
         {
-            if (Converter.ConvertFromInvariantString(gesture.Trim()) is not KeyGesture parsed)
+            var candidate = gesture.Trim();
+            if (candidate.EndsWith("+,", StringComparison.Ordinal))
+            {
+                candidate = candidate[..^1] + "OemComma";
+            }
+
+            if (Converter.ConvertFromInvariantString(candidate) is not KeyGesture parsed)
             {
                 return null;
             }
