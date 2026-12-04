@@ -591,6 +591,56 @@ public partial class ReaderViewModel : ObservableObject, IDisposable
             _ => ColorInversionMode.Off,
         };
 
+    // ---- V6：手形平移模式（H）与护眼纸色滤镜（原色 / 羊皮纸 / 豆沙绿）----
+
+    private static readonly SolidColorBrush EyeCareSepiaBrush = CreateFrozenBrush(0x24, 0xE6, 0xD2, 0xA2);
+    private static readonly SolidColorBrush EyeCareGreenBrush = CreateFrozenBrush(0x24, 0xBC, 0xE3, 0xC5);
+
+    private static SolidColorBrush CreateFrozenBrush(byte a, byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>是否处于手形平移模式（开启后左键拖拽平移画布，替代划词拖选）。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HandToolLabel))]
+    private bool _isHandToolActive;
+
+    /// <summary>底栏手形/选择模式按钮文案。</summary>
+    public string HandToolLabel => IsHandToolActive ? "手形" : "选择";
+
+    /// <summary>切换手形平移模式（快捷键 H 或底栏按钮）。</summary>
+    [RelayCommand]
+    public void ToggleHandTool() => IsHandToolActive = !IsHandToolActive;
+
+    /// <summary>护眼阅读纸色模式：0=原色，1=羊皮纸，2=豆沙绿（仅视觉叠加层，绝不影响打印与导出）。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EyeCareTintLabel))]
+    [NotifyPropertyChangedFor(nameof(EyeCareOverlayBrush))]
+    private int _eyeCareTintMode;
+
+    /// <summary>底栏护眼纸色按钮文案。</summary>
+    public string EyeCareTintLabel => EyeCareTintMode switch
+    {
+        1 => "羊皮纸",
+        2 => "豆沙绿",
+        _ => "护眼",
+    };
+
+    /// <summary>画布上方非命中叠加层画刷（纯渲染视觉层，不触发 PDFium 重渲）。</summary>
+    public Brush EyeCareOverlayBrush => EyeCareTintMode switch
+    {
+        1 => EyeCareSepiaBrush,
+        2 => EyeCareGreenBrush,
+        _ => Brushes.Transparent,
+    };
+
+    /// <summary>循环切换护眼纸色：原色 → 羊皮纸 → 豆沙绿 → 原色。</summary>
+    [RelayCommand]
+    public void CycleEyeCareTint() => EyeCareTintMode = (EyeCareTintMode + 1) % 3;
+
     partial void OnColorInversionChanged(ColorInversionMode value)
     {
         OnPropertyChanged(nameof(ColorInversionLabel));

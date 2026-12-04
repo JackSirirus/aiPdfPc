@@ -205,6 +205,9 @@
                           HorizontalScrollBarVisibility="Disabled"
                           Background="{DynamicResource Brush.PreviewBg}"
                           PreviewMouseWheel="OnPreviewMouseWheel"
+                          PreviewMouseLeftButtonDown="OnScrollHostPreviewMouseDown"
+                          PreviewMouseMove="OnScrollHostPreviewMouseMove"
+                          PreviewMouseLeftButtonUp="OnScrollHostPreviewMouseUp"
                           ScrollChanged="OnScrollChanged">
                 <ScrollViewer.Style>
                     <Style TargetType="ScrollViewer">
@@ -212,6 +215,9 @@
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding HasDocument}" Value="True">
                                 <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsHandToolActive}" Value="True">
+                                <Setter Property="Cursor" Value="Hand" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -562,6 +568,11 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+
+            <!-- V6：护眼阅读纸色滤镜层（纯视觉叠加，IsHitTestVisible=False，不触发 PDFium 重渲，不影响打印导出） -->
+            <Border IsHitTestVisible="False"
+                    Background="{Binding EyeCareOverlayBrush}"
+                    Visibility="{Binding HasDocument, Converter={StaticResource BoolToVisibility}}" />
 
             <!-- ============ V3 T11（C3）手写/形状绘制工具栏 ============
                  默认关闭（DrawModeToggle 未选），不影响既有「选中文字 → 高亮/笔记」浮菜单；

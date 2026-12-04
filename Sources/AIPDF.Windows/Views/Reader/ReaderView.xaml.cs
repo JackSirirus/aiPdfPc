@@ -1169,8 +1169,104 @@ public partial class ReaderView : UserControl
     // A+C 方案 A（底栏合一）：JumpBox 与 Enter/Esc 处理已移到 MainWindow（状态栏），
     // 本视图不再持有页码输入框；Ctrl+G 由 MainWindow 的窗口级 PreviewKeyDown 处理。
 
+    // ---- V6：手形平移模式（左键拖拽平滑滚动 + H 快捷键切换）----
+
+    private bool _handPanning;
+    private Point _handPanStart;
+    private double _handPanOriginVerticalOffset;
+
+    private void OnScrollHostPreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_viewModel is not { IsHandToolActive: true } || _drawMode)
+        {
+            return;
+        }
+
+        // 不拦截滚动条自身点击
+        if (e.OriginalSource is DependencyObject dep && FindAncestor<System.Windows.Controls.Primitives.ScrollBar>(dep) is not null)
+        {
+            return;
+        }
+
+        _handPanning = true;
+        _handPanStart = e.GetPosition(ScrollHost);
+        _handPanOriginVerticalOffset = ScrollHost.VerticalOffset;
+        ScrollHost.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void OnScrollHostPreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_handPanning)
+        {
+            return;
+        }
+
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            EndHandPan();
+            return;
+        }
+
+        var current = e.GetPosition(ScrollHost);
+        var deltaY = current.Y - _handPanStart.Y;
+        ScrollHost.ScrollToVerticalOffset(Math.Max(0, _handPanOriginVerticalOffset - deltaY));
+        e.Handled = true;
+    }
+
+    private void OnScrollHostPreviewMouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_handPanning)
+        {
+            return;
+        }
+
+        EndHandPan();
+        e.Handled = true;
+    }
+
+    private void EndHandPan()
+    {
+        _handPanning = false;
+        if (ScrollHost.IsMouseCaptured)
+        {
+            ScrollHost.ReleaseMouseCapture();
+        }
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? current) where T : DependencyObject
+    {
+        while (current is not null)
+        {
+            if (current is T match)
+            {
+                return match;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return null;
+    }
+
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // V6：H 键切换手形平移 / 划词选择模式（非文本输入框聚焦且无修饰键时）
+        if (e.Key == Key.H
+            && Keyboard.Modifiers == ModifierKeys.None
+            && e.OriginalSource is not System.Windows.Controls.Primitives.TextBoxBase
+            && _viewModel is { HasDocument: true })
+        {
+            _viewModel.ToggleHandTool();
+            if (_viewModel.IsHandToolActive)
+            {
+                CloseAllAndClear();
+            }
+
+            e.Handled = true;
+            return;
+        }
+
         // V3 T11（C3）：Esc 先结束绘制/退出绘制模式，再处理既有弹层逐层收起。
         if (e.Key == Key.Escape && (_drawing || _drawMode))
         {
