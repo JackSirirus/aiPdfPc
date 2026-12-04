@@ -3210,6 +3210,8 @@ public partial class MainWindow : Window, ISessionRestoreTarget
             DataContext = _bookmarks,
         };
         (_thumbPanel.DataContext as ThumbPanelViewModel)!.NavigateRequested += OnPanelNavigateRequested;
+        _thumbPanel.PageToolRequested += (pageNumber, toolId) =>
+            OpenToolById(toolId, prefillPageRange: true, pageStart: pageNumber, pageEnd: pageNumber);
         (_outlinePanel.DataContext as OutlinePanelViewModel)!.NavigateRequested += OnPanelNavigateRequested;
         _bookmarks.NavigateRequested += OnPanelNavigateRequested;
 

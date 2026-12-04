@@ -52,7 +52,26 @@
                             Background="{DynamicResource Brush.Window}"
                             BorderBrush="{DynamicResource Brush.Border}"
                             BorderThickness="1"
-                            ToolTip="点击跳转到该页">
+                            ToolTip="点击跳转到该页；右键快捷操作此页">
+                        <Border.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="旋转此页"
+                                          Tag="rotate"
+                                          CommandParameter="{Binding PageIndex}"
+                                          Click="OnThumbToolMenuClick"
+                                          AutomationProperties.Name="旋转此页" />
+                                <MenuItem Header="提取此页"
+                                          Tag="extract"
+                                          CommandParameter="{Binding PageIndex}"
+                                          Click="OnThumbToolMenuClick"
+                                          AutomationProperties.Name="提取此页" />
+                                <MenuItem Header="删除此页"
+                                          Tag="remove"
+                                          CommandParameter="{Binding PageIndex}"
+                                          Click="OnThumbToolMenuClick"
+                                          AutomationProperties.Name="删除此页" />
+                            </ContextMenu>
+                        </Border.ContextMenu>
                         <Grid Width="{x:Static vm:ThumbPanelViewModel.ThumbWidth}">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />

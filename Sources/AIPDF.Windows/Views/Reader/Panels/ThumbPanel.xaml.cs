@@ -23,6 +23,17 @@ public partial class ThumbPanel : UserControl
 
     private ThumbPanelViewModel? ViewModel => DataContext as ThumbPanelViewModel;
 
+    /// <summary>V6：缩略图右键快捷操作事件（1 基页码, 目标工具 id）。</summary>
+    public event Action<int, string>? PageToolRequested;
+
+    private void OnThumbToolMenuClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string toolId, CommandParameter: int pageIndex })
+        {
+            PageToolRequested?.Invoke(pageIndex + 1, toolId);
+        }
+    }
+
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
         // 新文档挂接：重置旧队列（防结果回填错册）并按当前可见区渲染
