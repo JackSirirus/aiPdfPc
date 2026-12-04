@@ -50,6 +50,14 @@ public sealed class ShortcutRegistryTests
         => Assert.Equal(expected, ShortcutRegistry.NormalizeGesture(input));
 
     [Theory]
+    [InlineData("Ctrl+OemComma", "Ctrl+,")]
+    [InlineData("Ctrl+OemPeriod", "Ctrl+.")]
+    [InlineData("Ctrl+F", "Ctrl+F")]
+    [InlineData("", "")]
+    public void FormatForDisplay_FormatsOemKeysHumanFriendly(string input, string expected)
+        => Assert.Equal(expected, ShortcutRegistry.FormatForDisplay(input));
+
+    [Theory]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("F")]              // 裸字母键会抢输入，必须拒绝

@@ -54,6 +54,21 @@ public static class ShortcutRegistry
     public static IReadOnlyDictionary<string, string> Defaults { get; } =
         Actions.ToDictionary(action => action.Id, action => action.DefaultGesture, StringComparer.Ordinal);
 
+    /// <summary>将规范键名格式化为面向用户的友好展示文案（如 <c>Ctrl+OemComma</c> → <c>Ctrl+,</c>）。</summary>
+    public static string FormatForDisplay(string? gesture)
+    {
+        if (string.IsNullOrWhiteSpace(gesture))
+        {
+            return string.Empty;
+        }
+
+        return gesture
+            .Replace("+OemComma", "+,", StringComparison.OrdinalIgnoreCase)
+            .Replace("+OemPeriod", "+.", StringComparison.OrdinalIgnoreCase)
+            .Replace("+OemPlus", "++", StringComparison.OrdinalIgnoreCase)
+            .Replace("+OemMinus", "+-", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>动作 Id → 显示名（冲突文案与设置页共用）。</summary>
     public static IReadOnlyDictionary<string, string> Labels { get; } =
         Actions.ToDictionary(action => action.Id, action => action.Label, StringComparer.Ordinal);

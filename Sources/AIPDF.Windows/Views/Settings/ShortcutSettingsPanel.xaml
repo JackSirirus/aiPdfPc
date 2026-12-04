@@ -55,7 +55,7 @@
                                  Height="26"
                                  VerticalContentAlignment="Center"
                                  Tag="{Binding Id}"
-                                 Text="{Binding Gesture, Mode=OneWay}"
+                                 Text="{Binding DisplayGesture, Mode=OneWay}"
                                  GotKeyboardFocus="OnGestureBoxGotFocus"
                                  PreviewKeyDown="OnGestureBoxPreviewKeyDown"
                                  LostFocus="OnGestureBoxLostFocus"

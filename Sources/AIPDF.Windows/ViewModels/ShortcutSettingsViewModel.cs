@@ -45,10 +45,17 @@ public sealed partial class ShortcutSettingItem : ObservableObject
     [ObservableProperty]
     private bool _isConflicting;
 
+    /// <summary>面向 UI 的友好手势展示（如 Ctrl+OemComma → Ctrl+,）。</summary>
+    public string DisplayGesture => ShortcutRegistry.FormatForDisplay(Gesture);
+
     /// <summary>是否已被用户改过（≠ 默认）。</summary>
     public bool IsCustomized => !string.Equals(Gesture, DefaultGesture, StringComparison.OrdinalIgnoreCase);
 
-    partial void OnGestureChanged(string value) => OnPropertyChanged(nameof(IsCustomized));
+    partial void OnGestureChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsCustomized));
+        OnPropertyChanged(nameof(DisplayGesture));
+    }
 }
 
 /// <summary>快捷键设置（动作清单 + 冲突检测 + 恢复默认 + 保存）。</summary>
