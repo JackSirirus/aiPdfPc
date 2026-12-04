@@ -2570,7 +2570,7 @@ def main():
     except Exception:
         pass
     try:
-        request=json.load(sys.stdin)
+        request = json.loads(sys.stdin.read().lstrip("\ufeff")) if sys.platform == "win32" else json.load(sys.stdin)
         # Third-party parsers may print notices; keep stdout strictly machine-readable.
         with redirect_stdout(sys.stderr):
             result=dispatch(request)
