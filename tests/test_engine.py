@@ -1038,6 +1038,27 @@ class EngineTests(unittest.TestCase):
         with self.assertRaisesRegex(engine.UserError, "图片格式"):
             self.run_tool("pdf_to_long_image", {"format": "bmp"})
 
+    def test_v5_adversarial_bounds(self):
+        if sys.platform != "win32":
+            self.skipTest("Windows-only additive tool")
+        # 极窄 PDF（30x40pt）做 auto 纸张 2up 拼版：自适应边距不应产生负尺寸 Rect
+        tiny = self.root / "tiny.pdf"
+        doc = fitz.open()
+        doc.new_page(width=30, height=40)
+        doc.new_page(width=30, height=40)
+        doc.save(tiny); doc.close()
+        res_tiny = self.run_tool("nup", {"layout": "2up", "paper": "auto", "orientation": "auto"}, [tiny])
+        with self.pdf(res_tiny) as out:
+            self.assertEqual(len(out), 1)
+
+        # 超宽恶意 PDF（9000x400pt @ 200 DPI -> 宽度 25000px > 16000px）：必须前置拦截防 OOM
+        wide = self.root / "wide.pdf"
+        doc = fitz.open()
+        doc.new_page(width=9000, height=400)
+        doc.save(wide); doc.close()
+        with self.assertRaisesRegex(engine.UserError, "长图宽度"):
+            self.run_tool("pdf_to_long_image", {"format": "png", "dpi": "200", "gap": "0"}, [wide])
+
     def test_worker_json_protocol(self):
         for op in ["rotate","pdf_to_word","pdf_to_excel","markdown"]:
             request={"operation":op,"files":[str(self.source)],"options":{"angle":"90"},"outputDir":str(self.root)}

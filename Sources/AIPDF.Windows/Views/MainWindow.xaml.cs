@@ -2440,13 +2440,13 @@ public partial class MainWindow : Window, ISessionRestoreTarget
 
     // ---- V4 T6：命令面板（Ctrl+K） ----
 
-    /// <summary>Ctrl+K：切换命令面板；打开前重建条目（工具集/文档状态可能已变化）。</summary>
     /// <summary>Ctrl+,：打开设置对话框（复用顶栏菜单入口）。</summary>
     private void OnOpenSettingsExecuted(object sender, ExecutedRoutedEventArgs e)
     {
         OnSettingsMenuItemClick(sender, e);
     }
 
+    /// <summary>Ctrl+K：切换命令面板；打开前重建条目（工具集/文档状态可能已变化）。</summary>
     private void OnCommandPaletteExecuted(object sender, ExecutedRoutedEventArgs e)
     {
         if (CommandPalette.IsOpen)

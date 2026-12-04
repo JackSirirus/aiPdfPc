@@ -1839,6 +1839,8 @@ _PAPER_SIZES_PT = {
     "letter": (612.0, 792.0),
 }
 _LONG_IMAGE_MAX_HEIGHT = 32000
+_LONG_IMAGE_MAX_WIDTH = 16000
+_LONG_IMAGE_MAX_PIXELS = 120_000_000
 
 
 def _resolve_target_size(paper_key, orientation, reference_rect):
@@ -1878,12 +1880,16 @@ def _win_nup_pdf(doc, options, dest):
     if border not in ("none", "thin"):
         raise UserError("页面边框仅支持 none 或 thin。")
 
-    ref_rect = doc[0].rect if len(doc) > 0 else fitz.Rect(0, 0, 595, 842)
+    if len(doc) == 0:
+        raise UserError("文档没有可拼版的页面。")
+    ref_rect = doc[0].rect
     sheet_w, sheet_h = _resolve_target_size(paper, orient, ref_rect)
-    margin = 18.0
-    gutter = 10.0
+    margin = min(18.0, sheet_w * 0.05, sheet_h * 0.05)
+    gutter = min(10.0, sheet_w * 0.03, sheet_h * 0.03)
     cell_w = (sheet_w - 2 * margin - (cols - 1) * gutter) / cols
     cell_h = (sheet_h - 2 * margin - (rows - 1) * gutter) / rows
+    if cell_w <= 0 or cell_h <= 0:
+        raise UserError("目标纸张尺寸过小，无法完成拼版。")
 
     output = fitz.open()
     try:
@@ -1950,24 +1956,34 @@ def _win_pdf_to_long_image(doc, selected, options, out, stem):
         heights.append(max(1, int(round(r.height * scale))))
     canvas_w = max(widths)
     canvas_h = sum(heights) + gap * max(0, len(selected) - 1)
+    if canvas_w > _LONG_IMAGE_MAX_WIDTH:
+        raise UserError(f"长图宽度 {canvas_w}px 超过上限 {_LONG_IMAGE_MAX_WIDTH}px，请降低分辨率。")
     if canvas_h > _LONG_IMAGE_MAX_HEIGHT:
         raise UserError(f"长图总高度 {canvas_h}px 超过上限 {_LONG_IMAGE_MAX_HEIGHT}px，请缩小页码范围或降低分辨率。")
+    if canvas_w * canvas_h > _LONG_IMAGE_MAX_PIXELS:
+        raise UserError("长图总像素面积超过安全上限，请缩小页码范围或降低分辨率。")
 
     canvas = Image.new("RGB", (canvas_w, canvas_h), (255, 255, 255))
-    y_offset = 0
-    for idx in selected:
-        pix = doc[idx].get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
-        tile = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-        x_offset = max(0, (canvas_w - tile.width) // 2)
-        canvas.paste(tile, (x_offset, y_offset))
-        y_offset += tile.height + gap
+    try:
+        y_offset = 0
+        for idx in selected:
+            pix = doc[idx].get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+            tile = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+            try:
+                x_offset = max(0, (canvas_w - tile.width) // 2)
+                canvas.paste(tile, (x_offset, y_offset))
+                y_offset += tile.height + gap
+            finally:
+                tile.close()
 
-    ext = "png" if fmt == "png" else "jpg"
-    target = out / f"{stem}-long.{ext}"
-    if fmt == "png":
-        canvas.save(target, format="PNG")
-    else:
-        canvas.save(target, format="JPEG", quality=92)
+        ext = "png" if fmt == "png" else "jpg"
+        target = out / f"{stem}-long.{ext}"
+        if fmt == "png":
+            canvas.save(target, format="PNG")
+        else:
+            canvas.save(target, format="JPEG", quality=92)
+    finally:
+        canvas.close()
     return [target]
 
 
