@@ -30,19 +30,25 @@
                     <ComboBox ItemsSource="{Binding PageSizeChoices}"
                               SelectedItem="{Binding PageSize, Mode=TwoWay}"
                               Style="{StaticResource FieldComboBox}"
-                              HorizontalAlignment="Stretch" />
+                              HorizontalAlignment="Stretch"
+                              ToolTip="设置页面尺寸"
+                              AutomationProperties.Name="页面尺寸" />
                     <TextBlock Text="方向"
                                Margin="0,12,0,6"
                                Style="{StaticResource FieldLabel}" />
                     <ComboBox ItemsSource="{Binding OrientationChoices}"
                               SelectedItem="{Binding Orientation, Mode=TwoWay}"
                               Style="{StaticResource FieldComboBox}"
-                              HorizontalAlignment="Stretch" />
+                              HorizontalAlignment="Stretch"
+                              ToolTip="设置方向"
+                              AutomationProperties.Name="方向" />
                     <TextBlock Text="页边距（点）"
                                Margin="0,12,0,6"
                                Style="{StaticResource FieldLabel}" />
                     <TextBox Text="{Binding MarginText, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource FieldTextBox}" />
+                             Style="{StaticResource FieldTextBox}"
+                             ToolTip="设置页边距（点）"
+                             AutomationProperties.Name="页边距（点）" />
                     <TextBlock Margin="0,8,0,0"
                                Text="{Binding Tool.Note}"
                                Style="{StaticResource FieldHint}" />

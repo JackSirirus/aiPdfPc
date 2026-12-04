@@ -17,7 +17,9 @@
                 <TextBlock Style="{StaticResource FieldLabelText}" Text="页面范围" />
                 <TextBox Style="{StaticResource FormTextBox}"
                          Margin="0,6,0,0"
-                         Text="{Binding PagesText, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding PagesText, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置页面范围"
+                         AutomationProperties.Name="页面范围" />
                 <TextBlock Style="{StaticResource HelpText}" Margin="0,6,0,0"
                            Text="要保留的页面；留空为全部，例如 1-3,5。" />
             </StackPanel>

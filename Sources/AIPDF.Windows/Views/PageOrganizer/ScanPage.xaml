@@ -20,11 +20,15 @@
                           Width="220"
                           HorizontalAlignment="Left"
                           ItemsSource="{Binding ScanModeChoices}"
-                          SelectedItem="{Binding ScanMode, Mode=TwoWay}" />
+                          SelectedItem="{Binding ScanMode, Mode=TwoWay}"
+                          ToolTip="设置扫描效果"
+                          AutomationProperties.Name="扫描效果" />
                 <CheckBox Margin="0,12,0,0"
                           FontSize="13"
                           Content="自动识别纸张边缘"
-                          IsChecked="{Binding Perspective, Mode=TwoWay}" />
+                          IsChecked="{Binding Perspective, Mode=TwoWay}"
+                          ToolTip="设置自动识别纸张边缘"
+                          AutomationProperties.Name="自动识别纸张边缘" />
                 <TextBlock Style="{StaticResource HelpText}" Margin="0,8,0,0"
                            Text="document=增强为扫描文档，gray=灰度，original=保持原图。多张图片按列表顺序装订。" />
             </StackPanel>

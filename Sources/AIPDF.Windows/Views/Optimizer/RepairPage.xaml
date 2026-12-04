@@ -121,7 +121,9 @@
                         </Grid.ColumnDefinitions>
                         <TextBox Grid.Column="0"
                                  Style="{StaticResource FieldTextBox}"
-                                 Text="{Binding OutputDir, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                 Text="{Binding OutputDir, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="设置输出位置"
+                                 AutomationProperties.Name="输出位置" />
                         <Button Grid.Column="1"
                                 Margin="8,0,0,0"
                                 Style="{StaticResource SecondaryButton}"

@@ -50,14 +50,17 @@
                 <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="页面范围" />
                 <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置页面范围"
+                         AutomationProperties.Name="页面范围" />
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="编辑方式" />
                 <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0" Width="240" HorizontalAlignment="Left"
                           Style="{StaticResource FieldComboBox}"
                           AutomationProperties.Name="编辑方式"
                           ItemsSource="{Binding Modes}"
-                          SelectedItem="{Binding Mode}" />
+                          SelectedItem="{Binding Mode}"
+                          ToolTip="设置编辑方式" />
 
                 <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="文字内容" />
                 <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
@@ -66,12 +69,16 @@
                          VerticalScrollBarVisibility="Auto"
                          VerticalContentAlignment="Top"
                          VerticalAlignment="Top"
-                         Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置文字内容"
+                         AutomationProperties.Name="文字内容" />
 
                 <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="图片文件" />
                 <TextBox Grid.Row="3" Grid.Column="1" Margin="0,10,0,0"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding ImagePath, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding ImagePath, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置图片文件"
+                         AutomationProperties.Name="图片文件" />
                 <Button Grid.Row="3" Grid.Column="2" Margin="8,10,0,0"
                         Style="{StaticResource SecondaryButton}"
                         Content="浏览…"
@@ -80,31 +87,43 @@
                 <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="字号" />
                 <TextBox Grid.Row="4" Grid.Column="1" Margin="0,10,0,0" Width="240" HorizontalAlignment="Left"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding Fontsize, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Fontsize, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置字号"
+                         AutomationProperties.Name="字号" />
 
                 <TextBlock Grid.Row="5" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="颜色" />
                 <TextBox Grid.Row="5" Grid.Column="1" Margin="0,10,0,0" Width="240" HorizontalAlignment="Left"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置颜色"
+                         AutomationProperties.Name="颜色" />
             </Grid>
 
             <TextBlock Margin="0,20,0,0" Style="{StaticResource SectionTitle}" Text="位置与大小（pt，从页面左上角起）" />
             <UniformGrid Columns="4" Margin="0,12,0,0">
                 <StackPanel Margin="0,0,12,0">
                     <TextBlock Style="{StaticResource FieldLabel}" Text="左边距 x" />
-                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置左边距 x"
+                             AutomationProperties.Name="左边距 x" />
                 </StackPanel>
                 <StackPanel Margin="0,0,12,0">
                     <TextBlock Style="{StaticResource FieldLabel}" Text="上边距 y" />
-                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置上边距 y"
+                             AutomationProperties.Name="上边距 y" />
                 </StackPanel>
                 <StackPanel Margin="0,0,12,0">
                     <TextBlock Style="{StaticResource FieldLabel}" Text="宽度" />
-                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置宽度"
+                             AutomationProperties.Name="宽度" />
                 </StackPanel>
                 <StackPanel>
                     <TextBlock Style="{StaticResource FieldLabel}" Text="高度" />
-                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Height, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Height, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置高度"
+                             AutomationProperties.Name="高度" />
                 </StackPanel>
             </UniformGrid>
 

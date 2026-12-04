@@ -93,7 +93,9 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding OutputDir, Mode=OneWay}" IsReadOnly="True" />
+                <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding OutputDir, Mode=OneWay}" IsReadOnly="True"
+                         ToolTip="设置输出文件夹"
+                         AutomationProperties.Name="输出文件夹" />
                 <Button Grid.Column="1" Content="选择…" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="ChooseOutput_Click" />
             </Grid>
             <TextBlock Text="每次处理都会在输出文件夹里新建任务子目录，不覆盖源文件。导出逐页视觉对比 PDF 和文字差异 HTML。"

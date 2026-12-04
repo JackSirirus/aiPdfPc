@@ -109,14 +109,18 @@
                     <TextBlock Style="{StaticResource SectionTitle}" Text="识别范围" />
                     <TextBox Style="{StaticResource FieldTextBox}"
                              Margin="0,10,0,0"
-                             Text="{Binding PagesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                             Text="{Binding PagesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置识别范围"
+                             AutomationProperties.Name="识别范围" />
                     <TextBlock Style="{StaticResource FieldHint}" Margin="0,6,0,0"
                                Text="留空处理全部页面；例如 1-3,5。" />
                     <CheckBox Margin="0,10,0,0"
                               IsChecked="{Binding Force, Mode=TwoWay}"
                               Content="同时识别已有文字的页面"
                               FontSize="13"
-                              Foreground="{DynamicResource Brush.TextPrimary}" />
+                              Foreground="{DynamicResource Brush.TextPrimary}"
+                              ToolTip="设置同时识别已有文字的页面"
+                              AutomationProperties.Name="同时识别已有文字的页面" />
                 </StackPanel>
             </Border>
 
@@ -143,7 +147,8 @@
                               ItemsSource="{Binding Languages}"
                               SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
                               DisplayMemberPath="DisplayName"
-                              IsEnabled="{Binding IsLanguageListEnabled}" />
+                              IsEnabled="{Binding IsLanguageListEnabled}"
+                              ToolTip="设置识别语言" />
                     <TextBlock Margin="0,8,0,0" Text="{Binding LanguageHint}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
@@ -169,7 +174,9 @@
                         </Grid.ColumnDefinitions>
                         <TextBox Grid.Column="0"
                                  Style="{StaticResource FieldTextBox}"
-                                 Text="{Binding OutputDir, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                 Text="{Binding OutputDir, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="设置输出位置"
+                                 AutomationProperties.Name="输出位置" />
                         <Button Grid.Column="1"
                                 Margin="8,0,0,0"
                                 Style="{StaticResource SecondaryButton}"

@@ -30,7 +30,9 @@
                     <ComboBox ItemsSource="{Binding LevelChoices}"
                               SelectedItem="{Binding Level, Mode=TwoWay}"
                               Style="{StaticResource FieldComboBox}"
-                              HorizontalAlignment="Stretch" />
+                              HorizontalAlignment="Stretch"
+                              ToolTip="设置归档格式"
+                              AutomationProperties.Name="归档格式" />
                     <TextBlock Margin="0,8,0,0"
                                Text="{Binding Tool.Note}"
                                Style="{StaticResource FieldHint}" />

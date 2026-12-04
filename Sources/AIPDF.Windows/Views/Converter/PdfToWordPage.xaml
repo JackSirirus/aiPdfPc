@@ -30,7 +30,9 @@
                     <ComboBox ItemsSource="{Binding ModeChoices}"
                               SelectedItem="{Binding Mode, Mode=TwoWay}"
                               Style="{StaticResource FieldComboBox}"
-                              HorizontalAlignment="Stretch" />
+                              HorizontalAlignment="Stretch"
+                              ToolTip="设置转换方式"
+                              AutomationProperties.Name="转换方式" />
                     <TextBlock Margin="0,8,0,0"
                                Text="{Binding Tool.Note}"
                                Style="{StaticResource FieldHint}" />

@@ -19,22 +19,30 @@
                 <TextBlock Style="{StaticResource FieldLabelText}" Text="拼版方式" />
                 <ComboBox Margin="0,6,0,0"
                           ItemsSource="{Binding LayoutChoices}"
-                          SelectedItem="{Binding Layout, Mode=TwoWay}" />
+                          SelectedItem="{Binding Layout, Mode=TwoWay}"
+                          ToolTip="选择每张纸拼合的原始页数"
+                          AutomationProperties.Name="拼版方式" />
 
                 <TextBlock Style="{StaticResource FieldLabelText}" Margin="0,12,0,0" Text="目标纸张" />
                 <ComboBox Margin="0,6,0,0"
                           ItemsSource="{Binding PaperChoices}"
-                          SelectedItem="{Binding Paper, Mode=TwoWay}" />
+                          SelectedItem="{Binding Paper, Mode=TwoWay}"
+                          ToolTip="选择输出纸张尺寸（auto 沿用首页尺寸）"
+                          AutomationProperties.Name="目标纸张" />
 
                 <TextBlock Style="{StaticResource FieldLabelText}" Margin="0,12,0,0" Text="纸张方向" />
                 <ComboBox Margin="0,6,0,0"
                           ItemsSource="{Binding OrientationChoices}"
-                          SelectedItem="{Binding Orientation, Mode=TwoWay}" />
+                          SelectedItem="{Binding Orientation, Mode=TwoWay}"
+                          ToolTip="auto 对 2up/6up 自动采用横向"
+                          AutomationProperties.Name="纸张方向" />
 
                 <TextBlock Style="{StaticResource FieldLabelText}" Margin="0,12,0,0" Text="页面边框" />
                 <ComboBox Margin="0,6,0,0"
                           ItemsSource="{Binding BorderChoices}"
-                          SelectedItem="{Binding Border, Mode=TwoWay}" />
+                          SelectedItem="{Binding Border, Mode=TwoWay}"
+                          ToolTip="选择是否为拼版单元绘制浅灰细边框"
+                          AutomationProperties.Name="页面边框" />
 
                 <TextBlock Style="{StaticResource HelpText}" Margin="0,8,0,0"
                            Text="按原页序等比缩放排入网格；auto 方向对 2up/6up 自动采用横向。" />

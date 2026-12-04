@@ -49,17 +49,23 @@
                 <ComboBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,0" Width="240" HorizontalAlignment="Left"
                           Style="{StaticResource FieldComboBox}"
                           ItemsSource="{Binding FormModes}"
-                          SelectedItem="{Binding FormMode}" />
+                          SelectedItem="{Binding FormMode}"
+                          ToolTip="设置操作"
+                          AutomationProperties.Name="操作" />
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="字段名称" />
                 <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding FieldName, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding FieldName, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置字段名称"
+                         AutomationProperties.Name="字段名称" />
 
                 <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="字段值" />
                 <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding FieldValue, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding FieldValue, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置字段值"
+                         AutomationProperties.Name="字段值" />
             </Grid>
 
             <TextBlock Margin="0,8,0,0" Style="{StaticResource FieldHint}"
@@ -88,7 +94,9 @@
                     <ComboBox Grid.Column="1"
                               Style="{StaticResource FieldComboBox}"
                               ItemsSource="{Binding FieldTypes}"
-                              SelectedItem="{Binding FieldType}" />
+                              SelectedItem="{Binding FieldType}"
+                              ToolTip="设置字段类型"
+                              AutomationProperties.Name="字段类型" />
                 </Grid>
 
                 <Grid Margin="0,10,0,0">
@@ -103,7 +111,9 @@
                              VerticalScrollBarVisibility="Auto"
                              VerticalContentAlignment="Top"
                              VerticalAlignment="Top"
-                             Text="{Binding Choices, UpdateSourceTrigger=PropertyChanged}" />
+                             Text="{Binding Choices, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置选项"
+                             AutomationProperties.Name="选项" />
                 </Grid>
                 <TextBlock Margin="0,8,0,0" Style="{StaticResource FieldHint}" Text="每行一个选项；list 需至少一个，radio 需至少两个。checkbox 的字段值填 true 或 false。" />
 
@@ -111,19 +121,27 @@
                 <UniformGrid Columns="4" Margin="0,12,0,0">
                     <StackPanel Margin="0,0,12,0">
                         <TextBlock Style="{StaticResource FieldLabel}" Text="左边距 x" />
-                        <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="设置左边距 x"
+                                 AutomationProperties.Name="左边距 x" />
                     </StackPanel>
                     <StackPanel Margin="0,0,12,0">
                         <TextBlock Style="{StaticResource FieldLabel}" Text="上边距 y" />
-                        <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="设置上边距 y"
+                                 AutomationProperties.Name="上边距 y" />
                     </StackPanel>
                     <StackPanel Margin="0,0,12,0">
                         <TextBlock Style="{StaticResource FieldLabel}" Text="宽度" />
-                        <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="设置宽度"
+                                 AutomationProperties.Name="宽度" />
                     </StackPanel>
                     <StackPanel>
                         <TextBlock Style="{StaticResource FieldLabel}" Text="高度" />
-                        <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Height, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Height, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="设置高度"
+                                 AutomationProperties.Name="高度" />
                     </StackPanel>
                 </UniformGrid>
             </StackPanel>

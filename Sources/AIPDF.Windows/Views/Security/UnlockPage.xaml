@@ -70,7 +70,9 @@
             <PasswordBox x:Name="SecretBox"
                          Width="280"
                          HorizontalAlignment="Left"
-                         Style="{StaticResource FieldPasswordBox}" />
+                         Style="{StaticResource FieldPasswordBox}"
+                         ToolTip="设置原文件密码"
+                         AutomationProperties.Name="原文件密码" />
             <TextBlock Text="密码只用于本次处理，经安全管道传给本机引擎；不保存、不记录，也不会出现在命令行或日志中。"
                        Style="{StaticResource FieldHint}"
                        Margin="0,6,0,0" />
@@ -82,7 +84,9 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding OutputDir, Mode=OneWay}" IsReadOnly="True" />
+                <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding OutputDir, Mode=OneWay}" IsReadOnly="True"
+                         ToolTip="设置输出文件夹"
+                         AutomationProperties.Name="输出文件夹" />
                 <Button Grid.Column="1" Content="选择…" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="ChooseOutput_Click" />
             </Grid>
             <TextBlock Text="每次处理都会在输出文件夹里新建任务子目录，不覆盖源文件。"

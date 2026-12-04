@@ -68,7 +68,9 @@
             <TextBox Style="{StaticResource FieldTextBox}"
                      Width="280"
                      HorizontalAlignment="Left"
-                     Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}" />
+                     Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="设置页面范围"
+                     AutomationProperties.Name="页面范围" />
             <TextBlock Text="留空为全部；例如 1-3,5。"
                        Style="{StaticResource FieldHint}"
                        Margin="0,6,0,0" />
@@ -79,7 +81,9 @@
             <TextBox Style="{StaticResource FieldTextBox}"
                      Width="280"
                      HorizontalAlignment="Left"
-                     Text="{Binding SignatureText, UpdateSourceTrigger=PropertyChanged}" />
+                     Text="{Binding SignatureText, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="设置签名姓名（可选）"
+                     AutomationProperties.Name="签名姓名（可选）" />
             <TextBlock Text="签名图片（可选）" Style="{StaticResource FieldLabel}" Margin="0,12,0,0" />
             <StackPanel Orientation="Horizontal">
                 <Button Content="选择图片…" Style="{StaticResource SecondaryButton}" Click="PickImage_Click" />
@@ -114,19 +118,27 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Margin="0,0,12,0">
                     <TextBlock Text="左边缘 X" Style="{StaticResource FieldLabel}" />
-                    <TextBox Style="{StaticResource FieldTextBox}" Width="90" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Style="{StaticResource FieldTextBox}" Width="90" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置左边缘 X"
+                             AutomationProperties.Name="左边缘 X" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                     <TextBlock Text="上边缘 Y" Style="{StaticResource FieldLabel}" />
-                    <TextBox Style="{StaticResource FieldTextBox}" Width="90" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Style="{StaticResource FieldTextBox}" Width="90" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置上边缘 Y"
+                             AutomationProperties.Name="上边缘 Y" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Margin="0,0,12,0">
                     <TextBlock Text="宽度" Style="{StaticResource FieldLabel}" />
-                    <TextBox Style="{StaticResource FieldTextBox}" Width="90" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Style="{StaticResource FieldTextBox}" Width="90" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置宽度"
+                             AutomationProperties.Name="宽度" />
                 </StackPanel>
                 <StackPanel Grid.Column="3">
                     <TextBlock Text="高度" Style="{StaticResource FieldLabel}" />
-                    <TextBox Style="{StaticResource FieldTextBox}" Width="90" Text="{Binding Height, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Style="{StaticResource FieldTextBox}" Width="90" Text="{Binding Height, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置高度"
+                             AutomationProperties.Name="高度" />
                 </StackPanel>
             </Grid>
             <TextBlock Text="从页面左上角起算，1 点 = 1/72 英寸。"
@@ -140,7 +152,9 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding OutputDir, Mode=OneWay}" IsReadOnly="True" />
+                <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding OutputDir, Mode=OneWay}" IsReadOnly="True"
+                         ToolTip="设置输出文件夹"
+                         AutomationProperties.Name="输出文件夹" />
                 <Button Grid.Column="1" Content="选择…" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="ChooseOutput_Click" />
             </Grid>
             <TextBlock Text="每次处理都会在输出文件夹里新建任务子目录，不覆盖源文件。"

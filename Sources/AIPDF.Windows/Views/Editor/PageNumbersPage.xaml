@@ -27,28 +27,38 @@
                 <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="页面范围" />
                 <TextBox Grid.Row="0" Grid.Column="1"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置页面范围"
+                         AutomationProperties.Name="页面范围" />
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="页码格式" />
                 <TextBox Grid.Row="1" Grid.Column="1" Margin="0,10,0,0"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding Format, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Format, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置页码格式"
+                         AutomationProperties.Name="页码格式" />
 
                 <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="起始编号" />
                 <TextBox Grid.Row="2" Grid.Column="1" Margin="0,10,0,0"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding Start, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Start, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置起始编号"
+                         AutomationProperties.Name="起始编号" />
 
                 <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="位置" />
                 <ComboBox Grid.Row="3" Grid.Column="1" Margin="0,10,0,0"
                           Style="{StaticResource FieldComboBox}"
                           ItemsSource="{Binding Positions}"
-                          SelectedItem="{Binding Position}" />
+                          SelectedItem="{Binding Position}"
+                          ToolTip="设置位置"
+                          AutomationProperties.Name="位置" />
 
                 <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="字号" />
                 <TextBox Grid.Row="4" Grid.Column="1" Margin="0,10,0,0"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding Fontsize, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Fontsize, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置字号"
+                         AutomationProperties.Name="字号" />
             </Grid>
             <TextBlock Margin="0,8,0,0" Style="{StaticResource FieldHint}" Text="格式中 {n} 是所选页内的序号，{total} 是所选页数。" />
 

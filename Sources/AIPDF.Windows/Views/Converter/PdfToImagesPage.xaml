@@ -28,7 +28,9 @@
                                Margin="0,0,0,6"
                                Style="{StaticResource FieldLabel}" />
                     <TextBox Text="{Binding PagesText, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource FieldTextBox}" />
+                             Style="{StaticResource FieldTextBox}"
+                             ToolTip="设置页面范围"
+                             AutomationProperties.Name="页面范围" />
                     <TextBlock Margin="0,4,0,0"
                                Text="{Binding PagesHelp}"
                                Style="{StaticResource FieldHint}" />
@@ -38,21 +40,27 @@
                     <ComboBox ItemsSource="{Binding ModeChoices}"
                               SelectedItem="{Binding Mode, Mode=TwoWay}"
                               Style="{StaticResource FieldComboBox}"
-                              HorizontalAlignment="Stretch" />
+                              HorizontalAlignment="Stretch"
+                              ToolTip="设置导出内容"
+                              AutomationProperties.Name="导出内容" />
                     <TextBlock Text="图片格式"
                                Margin="0,12,0,6"
                                Style="{StaticResource FieldLabel}" />
                     <ComboBox ItemsSource="{Binding FormatChoices}"
                               SelectedItem="{Binding Format, Mode=TwoWay}"
                               Style="{StaticResource FieldComboBox}"
-                              HorizontalAlignment="Stretch" />
+                              HorizontalAlignment="Stretch"
+                              ToolTip="设置图片格式"
+                              AutomationProperties.Name="图片格式" />
                     <TextBlock Text="分辨率"
                                Margin="0,12,0,6"
                                Style="{StaticResource FieldLabel}" />
                     <ComboBox ItemsSource="{Binding DpiChoices}"
                               SelectedItem="{Binding DpiText, Mode=TwoWay}"
                               Style="{StaticResource FieldComboBox}"
-                              HorizontalAlignment="Stretch" />
+                              HorizontalAlignment="Stretch"
+                              ToolTip="设置分辨率"
+                              AutomationProperties.Name="分辨率" />
                 </StackPanel>
             </Border>
 

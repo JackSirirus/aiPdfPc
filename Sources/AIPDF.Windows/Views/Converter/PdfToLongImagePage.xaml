@@ -30,7 +30,9 @@
                                Margin="0,0,0,6"
                                Style="{StaticResource FieldLabel}" />
                     <TextBox Text="{Binding PagesText, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource FieldTextBox}" />
+                             Style="{StaticResource FieldTextBox}"
+                             ToolTip="留空导出全部页面，例如 1-3,5"
+                             AutomationProperties.Name="页面范围" />
                     <TextBlock Margin="0,4,0,0"
                                Text="{Binding PagesHelp}"
                                Style="{StaticResource FieldHint}" />
@@ -41,7 +43,9 @@
                     <ComboBox ItemsSource="{Binding FormatChoices}"
                               SelectedItem="{Binding Format, Mode=TwoWay}"
                               Style="{StaticResource FieldComboBox}"
-                              HorizontalAlignment="Stretch" />
+                              HorizontalAlignment="Stretch"
+                              ToolTip="选择导出长图的图片格式"
+                              AutomationProperties.Name="图片格式" />
 
                     <TextBlock Text="分辨率"
                                Margin="0,12,0,6"
@@ -49,13 +53,17 @@
                     <ComboBox ItemsSource="{Binding DpiChoices}"
                               SelectedItem="{Binding DpiText, Mode=TwoWay}"
                               Style="{StaticResource FieldComboBox}"
-                              HorizontalAlignment="Stretch" />
+                              HorizontalAlignment="Stretch"
+                              ToolTip="选择渲染清晰度（DPI 越高图片越清晰但体积更大）"
+                              AutomationProperties.Name="分辨率" />
 
                     <TextBlock Text="页面间距（像素）"
                                Margin="0,12,0,6"
                                Style="{StaticResource FieldLabel}" />
                     <TextBox Text="{Binding GapText, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource FieldTextBox}" />
+                             Style="{StaticResource FieldTextBox}"
+                             ToolTip="相邻页面之间的垂直留白（0–200 像素）"
+                             AutomationProperties.Name="页面间距" />
                     <TextBlock Margin="0,4,0,0"
                                Text="0–200 像素；为防止内存溢出，单张长图总高度上限 32000 像素。"
                                Style="{StaticResource FieldHint}" />

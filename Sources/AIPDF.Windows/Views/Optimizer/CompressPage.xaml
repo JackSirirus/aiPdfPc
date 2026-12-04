@@ -136,7 +136,9 @@
                               Margin="0,10,0,0"
                               ItemsSource="{Binding QualityOptions}"
                               SelectedItem="{Binding SelectedQuality, Mode=TwoWay}"
-                              DisplayMemberPath="Label" />
+                              DisplayMemberPath="Label"
+                              ToolTip="设置压缩方式"
+                              AutomationProperties.Name="压缩方式" />
                     <TextBlock Style="{StaticResource HintText}" Margin="0,8,0,0" Text="{Binding QualityHint}" />
                     <TextBlock Style="{StaticResource FieldHint}" Margin="0,4,0,0"
                                Text="已优化过的文件可能不会继续变小；无损模式只重组结构，体积变化有限。" />
@@ -154,7 +156,9 @@
                         </Grid.ColumnDefinitions>
                         <TextBox Grid.Column="0"
                                  Style="{StaticResource FieldTextBox}"
-                                 Text="{Binding OutputDir, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                 Text="{Binding OutputDir, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="设置输出位置"
+                                 AutomationProperties.Name="输出位置" />
                         <Button Grid.Column="1"
                                 Margin="8,0,0,0"
                                 Style="{StaticResource SecondaryButton}"

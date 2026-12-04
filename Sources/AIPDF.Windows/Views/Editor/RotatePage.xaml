@@ -24,13 +24,17 @@
                 <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="页面范围" />
                 <TextBox Grid.Row="0" Grid.Column="1"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置页面范围"
+                         AutomationProperties.Name="页面范围" />
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="顺时针旋转" />
                 <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,10,0,0"
                           Style="{StaticResource FieldComboBox}"
                           ItemsSource="{Binding Angles}"
-                          SelectedItem="{Binding Angle}" />
+                          SelectedItem="{Binding Angle}"
+                          ToolTip="设置顺时针旋转"
+                          AutomationProperties.Name="顺时针旋转" />
             </Grid>
             <TextBlock Margin="0,8,0,0" Style="{StaticResource FieldHint}" Text="页面范围留空为全部；例如 1-3,5。" />
 

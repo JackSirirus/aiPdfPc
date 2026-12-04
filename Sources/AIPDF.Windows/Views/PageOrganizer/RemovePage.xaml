@@ -17,7 +17,9 @@
                 <TextBlock Style="{StaticResource FieldLabelText}" Text="页面范围（必填）" />
                 <TextBox Style="{StaticResource FormTextBox}"
                          Margin="0,6,0,0"
-                         Text="{Binding PagesText, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding PagesText, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置页面范围（必填）"
+                         AutomationProperties.Name="页面范围（必填）" />
                 <TextBlock Style="{StaticResource HelpText}" Margin="0,6,0,0"
                            Text="要删除的页码，例如 2,5-7。原文件保持不变。" />
             </StackPanel>

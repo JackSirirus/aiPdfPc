@@ -70,15 +70,21 @@
             <PasswordBox x:Name="SecretBox"
                          Width="280"
                          HorizontalAlignment="Left"
-                         Style="{StaticResource FieldPasswordBox}" />
+                         Style="{StaticResource FieldPasswordBox}"
+                         ToolTip="设置新密码"
+                         AutomationProperties.Name="新密码" />
             <TextBlock Text="使用 AES-256 加密。密码只经安全管道传给本机引擎；不保存、不记录，也不会出现在命令行或日志中。"
                        Style="{StaticResource FieldHint}"
                        Margin="0,6,0,0" />
 
             <!-- 权限 -->
             <TextBlock Text="权限" Style="{StaticResource SectionTitle}" Margin="0,24,0,0" />
-            <CheckBox Content="允许打印" IsChecked="{Binding AllowPrint, Mode=TwoWay}" />
-            <CheckBox Content="允许复制" IsChecked="{Binding AllowCopy, Mode=TwoWay}" Margin="0,6,0,0" />
+            <CheckBox Content="允许打印" IsChecked="{Binding AllowPrint, Mode=TwoWay}"
+                      ToolTip="设置允许打印"
+                      AutomationProperties.Name="允许打印" />
+            <CheckBox Content="允许复制" IsChecked="{Binding AllowCopy, Mode=TwoWay}" Margin="0,6,0,0"
+                      ToolTip="设置允许复制"
+                      AutomationProperties.Name="允许复制" />
             <TextBlock Text="部分阅读器可能忽略打印、复制权限。"
                        Style="{StaticResource FieldHint}"
                        Margin="0,6,0,0" />
@@ -90,7 +96,9 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding OutputDir, Mode=OneWay}" IsReadOnly="True" />
+                <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding OutputDir, Mode=OneWay}" IsReadOnly="True"
+                         ToolTip="设置输出文件夹"
+                         AutomationProperties.Name="输出文件夹" />
                 <Button Grid.Column="1" Content="选择…" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="ChooseOutput_Click" />
             </Grid>
             <TextBlock Text="每次处理都会在输出文件夹里新建任务子目录，不覆盖源文件。"

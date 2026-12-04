@@ -26,7 +26,9 @@
                                Margin="0,0,0,6"
                                Style="{StaticResource FieldLabel}" />
                     <TextBox Text="{Binding UrlText, UpdateSourceTrigger=PropertyChanged}"
-                             Style="{StaticResource FieldTextBox}" />
+                             Style="{StaticResource FieldTextBox}"
+                             ToolTip="设置网页地址（可选）"
+                             AutomationProperties.Name="网页地址（可选）" />
                     <!-- 网址格式错误提示（与引擎 dispatch 同一条规则） -->
                     <TextBlock Margin="0,6,0,0"
                                Text="{Binding UrlError}">

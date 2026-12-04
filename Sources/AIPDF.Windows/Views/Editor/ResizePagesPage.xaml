@@ -25,19 +25,25 @@
                 <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="页面范围" />
                 <TextBox Grid.Row="0" Grid.Column="1"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="留空处理全部页面，例如 1-3,5"
+                         AutomationProperties.Name="页面范围" />
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="目标尺寸" />
                 <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,10,0,0"
                           Style="{StaticResource FieldComboBox}"
                           ItemsSource="{Binding PageSizes}"
-                          SelectedItem="{Binding PageSize}" />
+                          SelectedItem="{Binding PageSize}"
+                          ToolTip="选择目标纸张尺寸（first 以首页为准）"
+                          AutomationProperties.Name="目标尺寸" />
 
                 <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,10,0,0" Style="{StaticResource FieldLabel}" Text="方向" />
                 <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,10,0,0"
                           Style="{StaticResource FieldComboBox}"
                           ItemsSource="{Binding Orientations}"
-                          SelectedItem="{Binding Orientation}" />
+                          SelectedItem="{Binding Orientation}"
+                          ToolTip="选择输出方向（auto 沿用原页横竖向）"
+                          AutomationProperties.Name="方向" />
             </Grid>
             <TextBlock Margin="0,8,0,0" Style="{StaticResource FieldHint}" Text="页面范围留空为全部；选择 first 时以首页尺寸为基准。" />
 

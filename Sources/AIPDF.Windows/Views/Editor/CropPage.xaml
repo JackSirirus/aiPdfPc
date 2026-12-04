@@ -36,19 +36,27 @@
             <UniformGrid Columns="4" Margin="0,12,0,0">
                 <StackPanel Margin="0,0,12,0">
                     <TextBlock Style="{StaticResource FieldLabel}" Text="左边距 x" />
-                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding X, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置左边距 x"
+                             AutomationProperties.Name="左边距 x" />
                 </StackPanel>
                 <StackPanel Margin="0,0,12,0">
                     <TextBlock Style="{StaticResource FieldLabel}" Text="上边距 y" />
-                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Y, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置上边距 y"
+                             AutomationProperties.Name="上边距 y" />
                 </StackPanel>
                 <StackPanel Margin="0,0,12,0">
                     <TextBlock Style="{StaticResource FieldLabel}" Text="宽度" />
-                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置宽度"
+                             AutomationProperties.Name="宽度" />
                 </StackPanel>
                 <StackPanel>
                     <TextBlock Style="{StaticResource FieldLabel}" Text="高度" />
-                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Height, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,6,0,0" Style="{StaticResource FieldTextBox}" Text="{Binding Height, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="设置高度"
+                             AutomationProperties.Name="高度" />
                 </StackPanel>
             </UniformGrid>
 
@@ -60,7 +68,9 @@
                 <TextBlock Grid.Column="0" Style="{StaticResource FieldLabel}" Text="页面范围" />
                 <TextBox Grid.Column="1"
                          Style="{StaticResource FieldTextBox}"
-                         Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}" />
+                         Text="{Binding Pages, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="设置页面范围"
+                         AutomationProperties.Name="页面范围" />
             </Grid>
 
             <editor:EditorRunPanel Margin="0,22,0,0" />
