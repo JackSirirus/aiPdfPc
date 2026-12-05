@@ -7,6 +7,7 @@
         xmlns:startPage="clr-namespace:AIPDF.Windows.Views.StartPage"
         xmlns:reader="clr-namespace:AIPDF.Windows.Views.Reader"
     xmlns:palette="clr-namespace:AIPDF.Windows.Views.CommandPalette"
+    xmlns:ribbon="clr-namespace:AIPDF.Windows.Views.Ribbon"
                         Title="AIPDF 阅读器"
         AutomationProperties.AutomationId="MainWindow"
         Width="1080" Height="700"
@@ -414,11 +415,12 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- 顶栏：品牌区 + 标签条 + ＋ 新建 + 全文搜索入口 + ⚙ 设置占位（FR-07） -->
+            <!-- 顶栏：上层品牌/标签条 + 下层 V7 办公 Ribbon 分组功能区（全屏隐藏 Grid.Row=0 时同步收起） -->
             <Border Grid.Row="0"
                     Background="{DynamicResource Brush.Sidebar}"
                     BorderBrush="{DynamicResource Brush.Border}"
                     BorderThickness="0,0,0,1">
+                <StackPanel>
                 <Grid Height="44">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -524,6 +526,8 @@
                         </Button>
                     </StackPanel>
                 </Grid>
+                <ribbon:RibbonToolbar x:Name="RibbonBar" />
+                </StackPanel>
             </Border>
 
             <!-- 主区域：左栏（阅读面板）/ 右标签宿主（工具箱为顶栏入口 + 主区左对齐滑出面板） -->

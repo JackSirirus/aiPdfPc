@@ -1249,6 +1249,9 @@ public partial class ReaderView : UserControl
         return null;
     }
 
+    /// <summary>V7：供顶栏 Ribbon「绘制批注」按钮直接开关画布绘制工具条。</summary>
+    public void ToggleDrawMode() => DrawModeToggle.IsChecked = !(DrawModeToggle.IsChecked == true);
+
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         // V6：H 键切换手形平移 / 划词选择模式（非文本输入框聚焦且无修饰键时）

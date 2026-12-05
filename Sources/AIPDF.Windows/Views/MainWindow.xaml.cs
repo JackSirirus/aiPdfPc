@@ -56,6 +56,7 @@ public partial class MainWindow : Window, ISessionRestoreTarget
     public MainWindow()
     {
         InitializeComponent();
+        RibbonBar.ActionInvoked += OnRibbonActionInvoked;
 
         // V3 T10 / C2：按持久化设置应用主题（亮/暗/跟随系统），窗口 Show 前完成，避免亮色闪烁；
         // 关闭时 Dispose 反订阅系统主题事件（无事件泄漏）。
@@ -2439,6 +2440,98 @@ public partial class MainWindow : Window, ISessionRestoreTarget
     }
 
     // ---- V4 T6：命令面板（Ctrl+K） ----
+
+    /// <summary>V7：路由顶栏 Ribbon 分组功能区的所有按钮动作到宿主既有能力与 36 工具。</summary>
+    private void OnRibbonActionInvoked(ViewModels.RibbonActionItem action)
+    {
+        if (action.ToolId is { Length: > 0 } toolId)
+        {
+            OpenToolById(toolId);
+            return;
+        }
+
+        switch (action.ActionId)
+        {
+            case "app.open":
+                OnNewTabClick(this, new RoutedEventArgs());
+                break;
+            case "app.print":
+                if (PrintCommand.CanExecute(null, this)) PrintCommand.Execute(null, this);
+                break;
+            case "app.search":
+                OnFullTextSearchClick(this, new RoutedEventArgs());
+                break;
+            case "app.palette":
+                CommandPaletteCommand.Execute(null, this);
+                break;
+            case "app.settings":
+                OnSettingsMenuItemClick(this, new RoutedEventArgs());
+                break;
+            case "reader.hand":
+                ActiveReaderState()?.ViewModel.ToggleHandToolCommand.Execute(null);
+                break;
+            case "reader.zoomOut":
+                ActiveReaderState()?.ViewModel.ZoomOutCommand.Execute(null);
+                break;
+            case "reader.zoomIn":
+                ActiveReaderState()?.ViewModel.ZoomInCommand.Execute(null);
+                break;
+            case "reader.fitWidth":
+                ActiveReaderState()?.ViewModel.FitWidthCommand.Execute(null);
+                break;
+            case "reader.fitPage":
+                ActiveReaderState()?.ViewModel.FitPageCommand.Execute(null);
+                break;
+            case "reader.spread":
+                ActiveReaderState()?.ViewModel.ToggleSpreadCommand.Execute(null);
+                break;
+            case "reader.bookmark":
+                AddBookmarkCommand.Execute(null, this);
+                break;
+            case "reader.eyecare":
+                ActiveReaderState()?.ViewModel.CycleEyeCareTintCommand.Execute(null);
+                break;
+            case "reader.invert":
+                CycleColorInversion();
+                break;
+            case "reader.draw":
+                if (TabHost.SelectedTab?.Content is Views.Reader.ReaderView readerView)
+                {
+                    readerView.ToggleDrawMode();
+                }
+                break;
+            case "reader.speech":
+                if (ActiveReaderState()?.ViewModel is { } speechVm)
+                {
+                    ToggleSpeech(speechVm);
+                }
+                break;
+            case "reader.fullscreen":
+                ToggleFullscreen();
+                break;
+            case "reader.presentation":
+                TogglePresentation();
+                break;
+            case "annot.exportXfdf":
+                _ = ExportAnnotationsAsync("xfdf");
+                break;
+            case "annot.exportSummary":
+                _ = ExportAnnotationsAsync("summary");
+                break;
+            case "panel.thumbs":
+                ApplyPanelSelection("thumbs");
+                break;
+            case "panel.outline":
+                ApplyPanelSelection("outline");
+                break;
+            case "panel.bookmarks":
+                ApplyPanelSelection("bookmarks");
+                break;
+            case "panel.search":
+                OnFullTextSearchClick(this, new RoutedEventArgs());
+                break;
+        }
+    }
 
     /// <summary>Ctrl+,：打开设置对话框（复用顶栏菜单入口）。</summary>
     private void OnOpenSettingsExecuted(object sender, ExecutedRoutedEventArgs e)
