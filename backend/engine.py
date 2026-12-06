@@ -1987,6 +1987,95 @@ def _win_pdf_to_long_image(doc, selected, options, out, stem):
     return [target]
 
 
+def _win_insert_blank_pdf(doc, options, dest):
+    """V8：Windows 增量工具——在指定位置插入空白页。"""
+    pos = str(options.get("position", "end")).strip().lower()
+    if pos not in ("end", "start", "after", "before"):
+        raise UserError("插入位置仅支持 end、start、after 或 before。")
+    count = int(number(options, "count", 1, 1, 50))
+    page_size = str(options.get("pageSize", "match")).strip().lower()
+    total = len(doc)
+    if pos == "start":
+        insert_idx = 0
+        ref_rect = doc[0].rect if total > 0 else fitz.Rect(0, 0, 595, 842)
+    elif pos == "end":
+        insert_idx = total
+        ref_rect = doc[total - 1].rect if total > 0 else fitz.Rect(0, 0, 595, 842)
+    else:
+        if total == 0:
+            raise UserError("空文档不支持按参考页码插入。")
+        ref_page = int(number(options, "page", 1, 1, total))
+        ref_rect = doc[ref_page - 1].rect
+        insert_idx = ref_page - 1 if pos == "before" else ref_page
+
+    if page_size == "match":
+        w, h = float(ref_rect.width), float(ref_rect.height)
+    elif page_size in _PAPER_SIZES_PT:
+        w, h = _PAPER_SIZES_PT[page_size]
+    else:
+        raise UserError("不支持的目标纸张尺寸。")
+
+    for offset in range(count):
+        doc.new_page(pno=insert_idx + offset, width=w, height=h)
+    save_pdf(doc, dest)
+    return [dest]
+
+
+def _win_header_footer_pdf(doc, selected, options, dest):
+    """V8：Windows 增量工具——批量添加页眉页脚（支持 {n}/{total}/{date} 与分割线）。"""
+    header_tpl = str(options.get("headerText", "") or "").strip()
+    footer_tpl = str(options.get("footerText", "") or "").strip()
+    if not header_tpl and not footer_tpl:
+        raise UserError("请至少填写页眉文字或页脚文字。")
+    align_key = str(options.get("align", "center")).strip().lower()
+    align_map = {"left": 0, "center": 1, "right": 2}
+    if align_key not in align_map:
+        raise UserError("对齐方式仅支持 left、center 或 right。")
+    fontsize = number(options, "fontsize", 10, 6, 48)
+    draw_divider = flag(options, "divider")
+    today = time.strftime("%Y-%m-%d")
+    total = len(doc)
+
+    for idx in selected:
+        page = doc[idx]
+        rect = page.rect
+        margin_x = min(36.0, rect.width * 0.08)
+        band_h = max(fontsize * 1.8, 22.0)
+        vals = {"n": str(idx + 1), "total": str(total), "date": today}
+        if header_tpl:
+            text = header_tpl
+            for k, v in vals.items():
+                text = text.replace("{" + k + "}", v)
+            box = fitz.Rect(margin_x, 12.0, rect.width - margin_x, 12.0 + band_h)
+            insert_text(page, box, text, fontsize, (0.28, 0.28, 0.28), align=align_map[align_key])
+            if draw_divider:
+                y = 12.0 + band_h + 2.0
+                page.draw_line(fitz.Point(margin_x, y), fitz.Point(rect.width - margin_x, y), color=(0.78, 0.78, 0.78), width=0.5)
+        if footer_tpl:
+            text = footer_tpl
+            for k, v in vals.items():
+                text = text.replace("{" + k + "}", v)
+            y0 = max(12.0, rect.height - 12.0 - band_h)
+            box = fitz.Rect(margin_x, y0, rect.width - margin_x, rect.height - 8.0)
+            insert_text(page, box, text, fontsize, (0.28, 0.28, 0.28), align=align_map[align_key])
+            if draw_divider:
+                y = y0 - 2.0
+                page.draw_line(fitz.Point(margin_x, y), fitz.Point(rect.width - margin_x, y), color=(0.78, 0.78, 0.78), width=0.5)
+    save_pdf(doc, dest)
+    return [dest]
+
+
+def _win_flatten_pdf(doc, options, dest):
+    """V8：Windows 增量工具——展平 PDF（将批注与交互表单固化为静态页面内容）。"""
+    flatten_annots = flag(options, "flattenAnnots")
+    flatten_forms = flag(options, "flattenForms")
+    if not flatten_annots and not flatten_forms:
+        raise UserError("请至少勾选展平批注或展平表单中的一项。")
+    doc.bake(annots=flatten_annots, widgets=flatten_forms)
+    save_pdf(doc, dest)
+    return [dest]
+
+
 def single_pdf(operation, source, options, out, index):
     stem=f"{index:02d}-"+("网页" if source.startswith(("https://","http://")) else Path(source).stem)
     dest=out/f"{stem}-{operation}.pdf"
@@ -2028,14 +2117,20 @@ def single_pdf(operation, source, options, out, index):
     doc=open_pdf(source,options.get("password",""))
     try:
         selected=parse_pages(options.get("pages",""),len(doc),duplicates=operation=="organize")
-        if operation in ("nup", "resize_pages", "pdf_to_long_image"):
+        if operation in ("nup", "resize_pages", "pdf_to_long_image", "insert_blank", "header_footer", "flatten"):
             if sys.platform != "win32":
                 raise UserError("此工具当前仅在 Windows 平台启用。")
             if operation == "nup":
                 return _win_nup_pdf(doc, options, dest)
             if operation == "resize_pages":
                 return _win_resize_pages_pdf(doc, selected, options, dest)
-            return _win_pdf_to_long_image(doc, selected, options, out, stem)
+            if operation == "pdf_to_long_image":
+                return _win_pdf_to_long_image(doc, selected, options, out, stem)
+            if operation == "insert_blank":
+                return _win_insert_blank_pdf(doc, options, dest)
+            if operation == "header_footer":
+                return _win_header_footer_pdf(doc, selected, options, dest)
+            return _win_flatten_pdf(doc, options, dest)
         if operation=="split":
             ranges=options.get("ranges", "").replace("；",";")
             groups=[parse_pages(s,len(doc)) for s in ranges.split(";")] if ranges.strip() else [[i] for i in range(len(doc))]

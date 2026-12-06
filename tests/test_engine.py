@@ -628,7 +628,7 @@ class EngineTests(unittest.TestCase):
         """V4 T9a：list_annotations 不进 BY_ID、也不进 ANNOTATION_OPERATIONS（写路径）。"""
         self.assertNotIn("list_annotations",engine.BY_ID)
         self.assertNotIn("list_annotations",engine.ANNOTATION_OPERATIONS)
-        self.assertEqual(len(engine.BY_ID),36)
+        self.assertEqual(len(engine.BY_ID),39)
 
     def test_text_markup_opacity_passthrough(self):
         """V4 T9：属性面板改不透明度 → 引擎透传 set_opacity（文本标记）。"""
@@ -766,11 +766,11 @@ class EngineTests(unittest.TestCase):
     def test_export_annotations_stays_out_of_catalog(self):
         """V4 T11：export_annotations 不进 BY_ID（工具目录仍 33）。"""
         self.assertNotIn("export_annotations",engine.BY_ID)
-        self.assertEqual(len(engine.BY_ID),36)
+        self.assertEqual(len(engine.BY_ID),39)
 
     def test_annotation_operations_stay_out_of_catalog(self):
         # 批注 handler 不得进 BY_ID（v1.1 目录为 33，含 translate_batch）
-        self.assertEqual(len(engine.BY_ID),36)
+        self.assertEqual(len(engine.BY_ID),39)
         for op in engine.ANNOTATION_OPERATIONS:
             self.assertNotIn(op,engine.BY_ID)
         self.assertIn("add_ink_annot",engine.ANNOTATION_OPERATIONS)
@@ -956,7 +956,7 @@ class EngineTests(unittest.TestCase):
         with self.pdf(result) as d:self.assertEqual(len(d),1);self.assertEqual(d[0].rotation,90);self.assertFalse(d.needs_pass)
 
     def test_removed_ai_tools_and_offline_health(self):
-        self.assertEqual(len(engine.BY_ID),36)
+        self.assertEqual(len(engine.BY_ID),39)
         self.assertEqual(engine.BY_ID["markdown"]["category"],"格式转换")
         # v1.1：翻译正式纳入范围。目录 id 为 translate_batch，请求 operation 为
         # translate，专用 dispatch 处理，二者都不应被当成「未知的工具」。
@@ -1058,6 +1058,56 @@ class EngineTests(unittest.TestCase):
         doc.save(wide); doc.close()
         with self.assertRaisesRegex(engine.UserError, "长图宽度"):
             self.run_tool("pdf_to_long_image", {"format": "png", "dpi": "200", "gap": "0"}, [wide])
+
+    def test_v8_insert_blank_pdf(self):
+        if sys.platform != "win32":
+            self.skipTest("Windows-only additive tool")
+        # 源文档 3 页，在末页后插入 2 页 A4 空白页 -> 5 页
+        res = self.run_tool("insert_blank", {"position": "end", "count": "2", "pageSize": "a4"})
+        with self.pdf(res) as out:
+            self.assertEqual(len(out), 5)
+            self.assertAlmostEqual(out[4].rect.width, 595.0, delta=1.0)
+        # 在第 2 页前插入 1 页匹配相邻尺寸 -> 4 页
+        res2 = self.run_tool("insert_blank", {"position": "before", "page": "2", "count": "1", "pageSize": "match"})
+        with self.pdf(res2) as out:
+            self.assertEqual(len(out), 4)
+            self.assertEqual(out[1].get_text().strip(), "")
+
+    def test_v8_header_footer_pdf(self):
+        if sys.platform != "win32":
+            self.skipTest("Windows-only additive tool")
+        res = self.run_tool("header_footer", {
+            "headerText": "机密文档 {date}",
+            "footerText": "第 {n} 页 / 共 {total} 页",
+            "align": "center",
+            "fontsize": "10",
+            "divider": "true",
+        })
+        with self.pdf(res) as out:
+            self.assertEqual(len(out), 3)
+            txt = out[0].get_text()
+            self.assertIn("机密文档", txt)
+            self.assertIn("1", txt)
+            self.assertIn("3", txt)
+        with self.assertRaisesRegex(engine.UserError, "至少填写"):
+            self.run_tool("header_footer", {"headerText": "", "footerText": ""})
+
+    def test_v8_flatten_pdf(self):
+        if sys.platform != "win32":
+            self.skipTest("Windows-only additive tool")
+        annotated = self.root / "annotated.pdf"
+        doc = fitz.open()
+        p = doc.new_page(width=595, height=842)
+        p.insert_text((36, 72), "Original body")
+        p.add_freetext_annot(fitz.Rect(36, 120, 260, 160), "Sticky Note")
+        doc.save(annotated); doc.close()
+
+        res = self.run_tool("flatten", {"flattenAnnots": "true", "flattenForms": "true"}, [annotated])
+        with self.pdf(res) as out:
+            self.assertEqual(len(list(out[0].annots() or [])), 0)
+            self.assertIn("Original body", out[0].get_text())
+        with self.assertRaisesRegex(engine.UserError, "至少勾选"):
+            self.run_tool("flatten", {"flattenAnnots": "false", "flattenForms": "false"}, [annotated])
 
     def test_worker_json_protocol(self):
         for op in ["rotate","pdf_to_word","pdf_to_excel","markdown"]:

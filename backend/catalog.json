@@ -210,6 +210,64 @@
     "dependency": ""
   },
   {
+    "id": "insert_blank",
+    "name": "插入空白页",
+    "subtitle": "在指定位置插入一页或多页空白纸张",
+    "category": "整理页面",
+    "icon": "doc.badge.plus",
+    "fields": [
+      {
+        "key": "position",
+        "label": "插入位置",
+        "value": "end",
+        "kind": "choice",
+        "choices": [
+          "end",
+          "start",
+          "after",
+          "before"
+        ],
+        "help": ""
+      },
+      {
+        "key": "page",
+        "label": "参考页码",
+        "value": "1",
+        "kind": "number",
+        "choices": [],
+        "help": ""
+      },
+      {
+        "key": "count",
+        "label": "插入页数",
+        "value": "1",
+        "kind": "number",
+        "choices": [],
+        "help": ""
+      },
+      {
+        "key": "pageSize",
+        "label": "纸张尺寸",
+        "value": "match",
+        "kind": "choice",
+        "choices": [
+          "match",
+          "a4",
+          "a3",
+          "a5",
+          "letter"
+        ],
+        "help": ""
+      }
+    ],
+    "extensions": [
+      "pdf"
+    ],
+    "multiple": true,
+    "note": "支持在首页前、末页后或指定页前后插入空白页；match 自动沿用相邻页面尺寸。",
+    "dependency": ""
+  },
+  {
     "id": "compress",
     "name": "压缩 PDF",
     "subtitle": "减小体积，方便保存和分享",
@@ -280,6 +338,37 @@
     "multiple": true,
     "note": "使用 Apple Vision 在本机识别中文和英文，保留原页外观。",
     "dependency": "vision"
+  },
+  {
+    "id": "flatten",
+    "name": "展平 PDF",
+    "subtitle": "将批注和交互表单固化到页面中，防止误改",
+    "category": "优化文件",
+    "icon": "square.3.layers.3d.down.forward",
+    "fields": [
+      {
+        "key": "flattenAnnots",
+        "label": "展平批注注释",
+        "value": "true",
+        "kind": "toggle",
+        "choices": [],
+        "help": ""
+      },
+      {
+        "key": "flattenForms",
+        "label": "展平交互表单",
+        "value": "true",
+        "kind": "toggle",
+        "choices": [],
+        "help": ""
+      }
+    ],
+    "extensions": [
+      "pdf"
+    ],
+    "multiple": true,
+    "note": "将批注与表单外观合并为静态页面内容，适合定稿归档或打印。",
+    "dependency": ""
   },
   {
     "id": "images_to_pdf",
@@ -1079,6 +1168,73 @@
     ],
     "multiple": true,
     "note": "保持原页面纵横比不变，居中放入目标尺寸，不会拉伸变形。",
+    "dependency": ""
+  },
+  {
+    "id": "header_footer",
+    "name": "页眉页脚",
+    "subtitle": "批量添加页眉、页脚与细分割线",
+    "category": "编辑内容",
+    "icon": "rectangle.topthird.inset.filled",
+    "fields": [
+      {
+        "key": "pages",
+        "label": "页面范围",
+        "value": "",
+        "kind": "text",
+        "choices": [],
+        "help": "留空为全部；例如 1-3,5。排列页面时按输入顺序处理。"
+      },
+      {
+        "key": "headerText",
+        "label": "页眉文字（可选）",
+        "value": "",
+        "kind": "text",
+        "choices": [],
+        "help": "支持占位符 {n} 页码、{total} 总页数、{date} 日期"
+      },
+      {
+        "key": "footerText",
+        "label": "页脚文字（可选）",
+        "value": "第 {n} 页 / 共 {total} 页",
+        "kind": "text",
+        "choices": [],
+        "help": ""
+      },
+      {
+        "key": "align",
+        "label": "对齐方式",
+        "value": "center",
+        "kind": "choice",
+        "choices": [
+          "center",
+          "left",
+          "right"
+        ],
+        "help": ""
+      },
+      {
+        "key": "fontsize",
+        "label": "字号",
+        "value": "10",
+        "kind": "number",
+        "choices": [],
+        "help": ""
+      },
+      {
+        "key": "divider",
+        "label": "添加细分隔线",
+        "value": "false",
+        "kind": "toggle",
+        "choices": [],
+        "help": ""
+      }
+    ],
+    "extensions": [
+      "pdf"
+    ],
+    "multiple": true,
+    "note": "页眉和页脚至少填写一项；留空页面范围则应用到全文。",
     "dependency": ""
   },
   {
