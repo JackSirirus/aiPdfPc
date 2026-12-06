@@ -145,6 +145,7 @@ public sealed partial class RibbonToolbarViewModel : ObservableObject
             [
                 ToolAction("nup", "多页合一", "\uE809", "将多页按 2/4/6/9 网格拼合到同一张纸"),
                 ToolAction("resize_pages", "统一尺寸", "\uE744", "把混杂大小的页面等比居中缩放到统一纸张"),
+                ToolAction("insert_blank", "插空白页", "\uE710", "在首页、末页或指定页前后插入空白纸张"),
                 ToolAction("crop", "裁剪页面", "\uE7A8", "裁剪保留页面关键区域"),
             ]),
         ]),
@@ -156,12 +157,14 @@ public sealed partial class RibbonToolbarViewModel : ObservableObject
                 ToolAction("edit", "编辑内容", "\uE70F", "添加文字、图片、矩形与高亮"),
                 ToolAction("forms", "PDF 表单", "\uE9D5", "创建交互表单字段或填写现有表单"),
                 ToolAction("numbers", "添加页码", "\uE8EC", "为长文档批量添加页码"),
+                ToolAction("header_footer", "页眉页脚", "\uE8A5", "批量添加页眉、页脚与细分割线"),
                 ToolAction("watermark", "添加水印", "\uE81E", "添加文字或图片水印"),
             ]),
             new("优化与识别",
             [
                 ToolAction("ocr", "OCR 识别", "\uE8B3", "使用系统 OCR 让扫描件可搜索可复制"),
                 ToolAction("compress", "压缩 PDF", "\uE73F", "减小 PDF 体积便于分享"),
+                ToolAction("flatten", "展平 PDF", "\uE81E", "将批注与交互表单固化为静态页面内容"),
                 ToolAction("repair", "修复 PDF", "\uE90F", "尝试修复损坏的 PDF 文档结构"),
             ]),
         ]),

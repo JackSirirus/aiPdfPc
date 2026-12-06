@@ -394,6 +394,52 @@ public sealed partial class ResizePagesViewModel : EditorToolViewModel
         => Pages = $"{startPage}-{endPage}";
 }
 
+/// <summary>V8 页眉页脚：页眉/页脚模板（支持 {n}/{total}/{date}）、对齐、字号、分割线。</summary>
+public sealed partial class HeaderFooterViewModel : EditorToolViewModel
+{
+    public HeaderFooterViewModel(Tool tool, ExecuteEditorToolDelegate execute) : base(tool, execute)
+    {
+        AlignChoices = FieldChoices("align");
+        _headerText = FieldDefault("headerText");
+        _footerText = OrDefault(FieldDefault("footerText"), "第 {n} 页 / 共 {total} 页");
+        _align = OrDefault(FieldDefault("align"), "center");
+        _fontsize = OrDefault(FieldDefault("fontsize"), "10");
+        _divider = string.Equals(FieldDefault("divider"), "true", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public IReadOnlyList<string> AlignChoices { get; }
+
+    [ObservableProperty]
+    private string _headerText;
+
+    [ObservableProperty]
+    private string _footerText;
+
+    [ObservableProperty]
+    private string _align;
+
+    [ObservableProperty]
+    private string _fontsize;
+
+    [ObservableProperty]
+    private bool _divider;
+
+    public override Dictionary<string, object?> BuildOptions() => new()
+    {
+        ["pages"] = Pages,
+        ["headerText"] = HeaderText,
+        ["footerText"] = FooterText,
+        ["align"] = Align,
+        ["fontsize"] = double.TryParse(Fontsize, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var fs) ? fs : 10,
+        ["divider"] = Divider ? "true" : "false",
+    };
+
+    public override bool SupportsPageRangePrefill => true;
+
+    public override void PrefillPageRange(int startPage, int endPage)
+        => Pages = $"{startPage}-{endPage}";
+}
+
 /// <summary>添加页码：格式 / 起始编号 / 位置 / 字号照 catalog。</summary>
 public sealed partial class PageNumbersViewModel : EditorToolViewModel
 {

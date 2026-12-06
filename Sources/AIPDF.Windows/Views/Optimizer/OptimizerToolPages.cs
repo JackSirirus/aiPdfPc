@@ -13,7 +13,7 @@ namespace AIPDF.Windows.Views.Optimizer;
 public static class OptimizerToolPages
 {
     /// <summary>本解析器覆盖的工具 id（与 backend/catalog.py 优化文件组一致）。</summary>
-    public static readonly IReadOnlyList<string> SupportedToolIds = ["compress", "repair", "ocr"];
+    public static readonly IReadOnlyList<string> SupportedToolIds = ["compress", "repair", "ocr", "flatten"];
 
     public static FrameworkElement? Resolve(Tool tool, EngineBridge? bridge)
     {
@@ -23,6 +23,7 @@ public static class OptimizerToolPages
             "compress" => new CompressPage(bridge, tool),
             "repair" => new RepairPage(bridge, tool),
             "ocr" => new OcrPage(bridge, tool),
+            "flatten" => new FlattenPage(bridge, tool),
             _ => null,
         };
     }

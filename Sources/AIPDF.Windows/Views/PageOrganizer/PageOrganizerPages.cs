@@ -11,7 +11,7 @@ namespace AIPDF.Windows.Views.PageOrganizer;
 public static class PageOrganizerPages
 {
     /// <summary>本组覆盖的工具 id，顺序与 backend/catalog.py 的"整理页面"组一致。</summary>
-    public static IReadOnlyList<string> ToolIds { get; } = ["merge", "split", "remove", "extract", "organize", "scan", "nup"];
+    public static IReadOnlyList<string> ToolIds { get; } = ["merge", "split", "remove", "extract", "organize", "scan", "nup", "insert_blank"];
 
     public static void Register() => ToolPageRegistry.AddResolver(Create);
 
@@ -24,6 +24,7 @@ public static class PageOrganizerPages
         "organize" => new OrganizePage(tool, bridge),
         "scan" => new ScanPage(tool, bridge),
         "nup" => new NupPage(tool, bridge),
+        "insert_blank" => new InsertBlankPage(tool, bridge),
         _ => null,
     };
 }

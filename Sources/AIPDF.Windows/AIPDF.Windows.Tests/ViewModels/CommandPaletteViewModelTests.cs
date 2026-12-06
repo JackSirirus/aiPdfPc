@@ -241,7 +241,7 @@ public sealed class CommandPaletteViewModelTests
     public void PinyinTable_CoversEveryRegisteredToolNameAndCategory()
     {
         var tools = ToolCatalog.Load();
-        Assert.Equal(36, tools.Count);
+        Assert.Equal(39, tools.Count);
 
         var uncovered = new List<char>();
         foreach (var tool in tools)

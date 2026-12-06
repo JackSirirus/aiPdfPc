@@ -86,6 +86,9 @@ public static class ToolChannels
         "nup",
         "resize_pages",
         "pdf_to_long_image",
+        "insert_blank",
+        "header_footer",
+        "flatten",
     };
 
     /// <summary>

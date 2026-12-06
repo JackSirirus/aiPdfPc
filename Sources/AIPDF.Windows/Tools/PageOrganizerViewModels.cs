@@ -703,3 +703,59 @@ public sealed partial class NupViewModel : PageOrganizerViewModelBase
     private static IReadOnlyList<string> FieldChoices(Tool tool, string key, IReadOnlyList<string> fallback)
         => tool.Fields.FirstOrDefault(f => f.Key == key)?.Choices is { Count: > 0 } choices ? choices : fallback;
 }
+
+/// <summary>V8 插入空白页：插入位置 / 参考页码 / 插入页数 / 纸张尺寸。</summary>
+public sealed partial class InsertBlankViewModel : PageOrganizerViewModelBase
+{
+    public InsertBlankViewModel(EngineBridge? bridge, Tool tool) : base(bridge, tool)
+    {
+        PositionChoices = FieldChoices(tool, "position", ["end", "start", "after", "before"]);
+        PageSizeChoices = FieldChoices(tool, "pageSize", ["match", "a4", "a3", "a5", "letter"]);
+        _position = FieldValue(tool, "position") is { Length: > 0 } pos ? pos : PositionChoices[0];
+        _pageText = FieldValue(tool, "page") is { Length: > 0 } p ? p : "1";
+        _countText = FieldValue(tool, "count") is { Length: > 0 } c ? c : "1";
+        _pageSize = FieldValue(tool, "pageSize") is { Length: > 0 } s ? s : PageSizeChoices[0];
+    }
+
+    public IReadOnlyList<string> PositionChoices { get; }
+    public IReadOnlyList<string> PageSizeChoices { get; }
+
+    [ObservableProperty]
+    private string _position;
+
+    [ObservableProperty]
+    private string _pageText;
+
+    [ObservableProperty]
+    private string _countText;
+
+    [ObservableProperty]
+    private string _pageSize;
+
+    protected override string? ValidateOptions()
+    {
+        if (!int.TryParse(CountText.Trim(), out var count) || count < 1 || count > 50)
+        {
+            return "插入页数须为 1–50 之间的整数。";
+        }
+
+        if ((Position is "after" or "before") && (!int.TryParse(PageText.Trim(), out var page) || page < 1))
+        {
+            return "参考页码须为大于 0 的整数。";
+        }
+
+        return null;
+    }
+
+    protected override Dictionary<string, object?> BuildOptions()
+        => new Dictionary<string, object?>
+        {
+            ["position"] = Position,
+            ["page"] = PageText.Trim(),
+            ["count"] = CountText.Trim(),
+            ["pageSize"] = PageSize,
+        };
+
+    private static IReadOnlyList<string> FieldChoices(Tool tool, string key, IReadOnlyList<string> fallback)
+        => tool.Fields.FirstOrDefault(f => f.Key == key)?.Choices is { Count: > 0 } choices ? choices : fallback;
+}

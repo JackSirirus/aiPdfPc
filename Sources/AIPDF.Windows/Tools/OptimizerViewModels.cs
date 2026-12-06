@@ -592,6 +592,28 @@ public sealed partial class RepairViewModel : OptimizerViewModelBase
     protected override IReadOnlyDictionary<string, object?> BuildOptions() => new Dictionary<string, object?>();
 }
 
+/// <summary>V8 展平 PDF：将批注与交互表单固化为静态页面内容。</summary>
+public sealed partial class FlattenViewModel : OptimizerViewModelBase
+{
+    public FlattenViewModel(EngineBridge? bridge, Tool tool) : base(bridge, tool)
+    {
+        _flattenAnnots = true;
+        _flattenForms = true;
+    }
+
+    [ObservableProperty]
+    private bool _flattenAnnots;
+
+    [ObservableProperty]
+    private bool _flattenForms;
+
+    protected override IReadOnlyDictionary<string, object?> BuildOptions() => new Dictionary<string, object?>
+    {
+        ["flattenAnnots"] = FlattenAnnots ? "true" : "false",
+        ["flattenForms"] = FlattenForms ? "true" : "false",
+    };
+}
+
 /// <summary>OCR 语言下拉选项，与 WindowsOcrHelper --list-languages 的 {tag,name} 一一对应。</summary>
 public sealed record OcrLanguageOption(string Tag, string DisplayName);
 
