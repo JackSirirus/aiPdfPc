@@ -165,36 +165,43 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:RibbonGroupItem}">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <ItemsControl ItemsSource="{Binding Actions}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate DataType="{x:Type vm:RibbonActionItem}">
-                                            <Button Style="{StaticResource RibbonActionButton}"
-                                                    ToolTip="{Binding ToolTip}"
-                                                    AutomationProperties.Name="{Binding Label}"
-                                                    Click="OnActionClick">
-                                                <StackPanel HorizontalAlignment="Center">
-                                                    <TextBlock FontFamily="Segoe MDL2 Assets"
-                                                               Text="{Binding Glyph}"
-                                                               FontSize="16"
-                                                               HorizontalAlignment="Center"
-                                                               Foreground="{DynamicResource Brush.TextPrimary}" />
-                                                    <TextBlock Text="{Binding Label}"
-                                                               FontSize="11"
-                                                               Margin="0,3,0,0"
-                                                               HorizontalAlignment="Center"
-                                                               Foreground="{DynamicResource Brush.TextSecondary}" />
-                                                </StackPanel>
-                                            </Button>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                                    <ItemsControl ItemsSource="{Binding Actions}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:RibbonActionItem}">
+                                                <Button Style="{StaticResource RibbonActionButton}"
+                                                        ToolTip="{Binding ToolTip}"
+                                                        AutomationProperties.Name="{Binding Label}"
+                                                        Click="OnActionClick">
+                                                    <StackPanel HorizontalAlignment="Center">
+                                                        <TextBlock FontFamily="Segoe MDL2 Assets"
+                                                                   Text="{Binding Glyph}"
+                                                                   FontSize="16"
+                                                                   HorizontalAlignment="Center"
+                                                                   Foreground="{DynamicResource Brush.TextPrimary}" />
+                                                        <TextBlock Text="{Binding Label}"
+                                                                   FontSize="11"
+                                                                   Margin="0,3,0,0"
+                                                                   HorizontalAlignment="Center"
+                                                                   Foreground="{DynamicResource Brush.TextSecondary}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{Binding Title}"
+                                               FontSize="10"
+                                               Margin="0,1,0,0"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource Brush.TextTertiary}" />
+                                </StackPanel>
                                 <!-- 组间细分隔线 -->
-                                <Border Width="1" Height="34" Margin="8,0"
+                                <Border Width="1" Height="46" Margin="8,0"
                                         Background="{DynamicResource Brush.Border}"
                                         VerticalAlignment="Center" />
                             </StackPanel>

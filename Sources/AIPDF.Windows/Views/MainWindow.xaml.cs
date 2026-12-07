@@ -2441,6 +2441,62 @@ public partial class MainWindow : Window, ISessionRestoreTarget
 
     // ---- V4 T6：命令面板（Ctrl+K） ----
 
+    // ---- V9：左侧 44px 图标轨折叠/展开 + 底栏缩放比例快捷预设 ----
+
+    private bool _leftDrawerCollapsed;
+
+    private void OnLeftRailCollapseClick(object sender, RoutedEventArgs e)
+    {
+        SetLeftDrawerCollapsed(!_leftDrawerCollapsed);
+    }
+
+    private void SetLeftDrawerCollapsed(bool collapsed)
+    {
+        _leftDrawerCollapsed = collapsed;
+        if (collapsed)
+        {
+            if (LeftPanelColumn.Width.Value > 60)
+            {
+                _leftPanelWidth = LeftPanelColumn.Width.Value;
+            }
+
+            LeftPanelColumn.MinWidth = 44;
+            LeftPanelColumn.Width = new GridLength(44);
+            ReaderPanelHost.Visibility = Visibility.Collapsed;
+            LeftRailCollapseGlyph.Text = "\uE76C";
+        }
+        else
+        {
+            LeftPanelColumn.MinWidth = MinLeftPanelWidth;
+            LeftPanelColumn.Width = new GridLength(ClampLeftPanelWidth(_leftPanelWidth));
+            if (ReaderPanelSwitcher.Visibility == Visibility.Visible)
+            {
+                ReaderPanelHost.Visibility = Visibility.Visible;
+            }
+
+            LeftRailCollapseGlyph.Text = "\uE76B";
+        }
+    }
+
+    private void OnZoomPresetButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { ContextMenu: { } menu } button)
+        {
+            menu.PlacementTarget = button;
+            menu.IsOpen = true;
+        }
+    }
+
+    private void OnZoomPresetMenuItemClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: string raw }
+            && double.TryParse(raw, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pct)
+            && ActiveReaderState()?.ViewModel is { } vm)
+        {
+            vm.ZoomPercent = pct;
+        }
+    }
+
     /// <summary>V7：路由顶栏 Ribbon 分组功能区的所有按钮动作到宿主既有能力与 36 工具。</summary>
     private void OnRibbonActionInvoked(ViewModels.RibbonActionItem action)
     {
@@ -2806,6 +2862,10 @@ public partial class MainWindow : Window, ISessionRestoreTarget
         }
         else
         {
+            if (_leftDrawerCollapsed)
+            {
+                SetLeftDrawerCollapsed(false);
+            }
             ShowReaderPanel(key);
         }
 
@@ -3380,6 +3440,10 @@ public partial class MainWindow : Window, ISessionRestoreTarget
             else
             {
                 _panelState.Activate(key);
+            }
+            if (_leftDrawerCollapsed)
+            {
+                SetLeftDrawerCollapsed(false);
             }
             ShowReaderPanel(key);
         }
@@ -3968,6 +4032,10 @@ public partial class MainWindow : Window, ISessionRestoreTarget
         }
         else
         {
+            if (_leftDrawerCollapsed)
+            {
+                SetLeftDrawerCollapsed(false);
+            }
             ShowReaderPanel(key);
         }
     }

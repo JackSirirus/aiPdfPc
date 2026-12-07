@@ -405,6 +405,47 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+
+        <!-- V9：左侧 44px 极细垂直图标轨按钮（激活态左侧 3px Accent 指示竖条） -->
+        <Style x:Key="LeftRailToggle" TargetType="RadioButton">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd"
+                                Background="Transparent"
+                                CornerRadius="6">
+                            <Grid>
+                                <Border x:Name="ActiveBar"
+                                        Width="3"
+                                        Height="18"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        CornerRadius="2"
+                                        Background="{DynamicResource Brush.Accent}"
+                                        Visibility="Collapsed" />
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Hover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                                <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Border Background="{DynamicResource Brush.Window}">
@@ -540,26 +581,63 @@
                     <ColumnDefinition x:Name="TranslationColumn" Width="0" />
                 </Grid.ColumnDefinitions>
 
-                <!-- 左栏：阅读面板容器（T4 填充）。工具箱已移至顶栏按钮 + 主区左对齐滑出面板（T20），左栏仅保留阅读面板。 -->
-                <Border x:Name="LeftPanel" Grid.Column="0" Background="{DynamicResource Brush.Sidebar}">
-                    <Grid Margin="14,14,10,12">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <!-- 1: 阅读面板宿主。必须 *（有界高度）：Auto 会让缩略图 ListBox 得到无限高、
-                                 一次性铺开全部项，既无法自身滚动，ScrollIntoView 联动也无效。 -->
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
+                <!-- 左栏（V9 升级为经典办公阅读器 44px 垂直图标轨 + 可折叠侧边内容抽屉） -->
+                <Border x:Name="LeftPanel" Grid.Column="0"
+                        Background="{DynamicResource Brush.Sidebar}"
+                        BorderBrush="{DynamicResource Brush.Border}"
+                        BorderThickness="0,0,1,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                        <!-- 面板切换器：缩略图/目录/书签/搜索（搜索面板 T8 已实现） -->
-                        <StackPanel x:Name="ReaderPanelSwitcher" Grid.Row="0" Orientation="Horizontal" Visibility="Collapsed">
-                            <RadioButton x:Name="PanelToggleThumbs" Content="缩略图" Tag="thumbs" Style="{StaticResource ReaderPanelToggle}" IsChecked="True" Checked="OnReaderPanelChecked" AutomationProperties.Name="缩略图面板" />
-                            <RadioButton x:Name="PanelToggleOutline" Content="目录" Tag="outline" Style="{StaticResource ReaderPanelToggle}" Checked="OnReaderPanelChecked" AutomationProperties.Name="目录面板" />
-                            <RadioButton x:Name="PanelToggleBookmarks" Content="书签" Tag="bookmarks" Style="{StaticResource ReaderPanelToggle}" Checked="OnReaderPanelChecked" AutomationProperties.Name="书签面板" />
-                            <RadioButton x:Name="PanelToggleSearch" Content="搜索" Tag="search" Style="{StaticResource ReaderPanelToggle}" Checked="OnReaderPanelChecked" AutomationProperties.Name="搜索面板" />
-                        </StackPanel>
+                        <!-- 44px 极细垂直图标轨 -->
+                        <Border Grid.Column="0"
+                                Background="{DynamicResource Brush.Sidebar}"
+                                BorderBrush="{DynamicResource Brush.Border}"
+                                BorderThickness="0,0,1,0">
+                            <Grid Margin="0,8">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
 
-                        <!-- 面板内容宿主：内容由代码后置按切换填充（T4 真实面板 / T8 搜索） -->
-                        <ContentControl x:Name="ReaderPanelHost" Grid.Row="1" Margin="0,8,0,0" Visibility="Collapsed" />
+                                <StackPanel x:Name="ReaderPanelSwitcher"
+                                            Grid.Row="0"
+                                            Orientation="Vertical"
+                                            HorizontalAlignment="Center"
+                                            Visibility="Collapsed">
+                                    <RadioButton x:Name="PanelToggleThumbs" Tag="thumbs" Style="{StaticResource LeftRailToggle}" IsChecked="True" Checked="OnReaderPanelChecked" ToolTip="缩略图" AutomationProperties.Name="缩略图面板">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8A9;" FontSize="15" />
+                                    </RadioButton>
+                                    <RadioButton x:Name="PanelToggleOutline" Tag="outline" Style="{StaticResource LeftRailToggle}" Checked="OnReaderPanelChecked" ToolTip="目录大纲" AutomationProperties.Name="目录面板">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8FD;" FontSize="15" />
+                                    </RadioButton>
+                                    <RadioButton x:Name="PanelToggleBookmarks" Tag="bookmarks" Style="{StaticResource LeftRailToggle}" Checked="OnReaderPanelChecked" ToolTip="书签" AutomationProperties.Name="书签面板">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE728;" FontSize="15" />
+                                    </RadioButton>
+                                    <RadioButton x:Name="PanelToggleSearch" Tag="search" Style="{StaticResource LeftRailToggle}" Checked="OnReaderPanelChecked" ToolTip="搜索 (Ctrl+F)" AutomationProperties.Name="搜索面板">
+                                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" FontSize="15" />
+                                    </RadioButton>
+                                </StackPanel>
+
+                                <Button x:Name="LeftRailCollapseButton"
+                                        Grid.Row="1"
+                                        Width="34" Height="34"
+                                        HorizontalAlignment="Center"
+                                        Style="{StaticResource TopBarIconButton}"
+                                        Margin="0"
+                                        Click="OnLeftRailCollapseClick"
+                                        ToolTip="收起或展开左侧导航面板"
+                                        AutomationProperties.Name="收起左侧面板">
+                                    <TextBlock x:Name="LeftRailCollapseGlyph" FontFamily="Segoe MDL2 Assets" Text="&#xE76B;" FontSize="12" />
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- 面板内容宿主（折叠时收起，仅留左侧 44px 图标轨） -->
+                        <ContentControl x:Name="ReaderPanelHost" Grid.Column="1" Margin="10,10,8,10" Visibility="Collapsed" />
                     </Grid>
                 </Border>
 
@@ -1161,11 +1239,28 @@
                                     ToolTip="{x:Static reader:ReaderStrings.ZoomOutToolTip}"
                                     AutomationProperties.Name="缩小"
                                     Content="−" />
-                            <TextBlock Text="{Binding ZoomDisplayText}"
-                                       Style="{StaticResource FieldLabel}"
-                                       Width="52"
-                                       TextAlignment="Center"
-                                       ToolTip="当前缩放比例（支持 Ctrl+滚轮缩放）" />
+                            <Button Style="{StaticResource TopBarIconButton}"
+                                    Margin="2,0"
+                                    Padding="6,2"
+                                    MinWidth="52"
+                                    Click="OnZoomPresetButtonClick"
+                                    ToolTip="点击选择常用缩放比例（支持 Ctrl+滚轮）"
+                                    AutomationProperties.Name="缩放比例选择">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="50%" Tag="50" Click="OnZoomPresetMenuItemClick" />
+                                        <MenuItem Header="75%" Tag="75" Click="OnZoomPresetMenuItemClick" />
+                                        <MenuItem Header="100%" Tag="100" Click="OnZoomPresetMenuItemClick" />
+                                        <MenuItem Header="125%" Tag="125" Click="OnZoomPresetMenuItemClick" />
+                                        <MenuItem Header="150%" Tag="150" Click="OnZoomPresetMenuItemClick" />
+                                        <MenuItem Header="200%" Tag="200" Click="OnZoomPresetMenuItemClick" />
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                                <TextBlock Text="{Binding ZoomDisplayText}"
+                                           FontSize="12"
+                                           TextAlignment="Center"
+                                           Foreground="{DynamicResource Brush.TextPrimary}" />
+                            </Button>
                             <Button Style="{StaticResource ZoomButton}"
                                     Command="{Binding ZoomInCommand}"
                                     ToolTip="{x:Static reader:ReaderStrings.ZoomInToolTip}"
