@@ -608,16 +608,16 @@
                                             Orientation="Vertical"
                                             HorizontalAlignment="Center"
                                             Visibility="Collapsed">
-                                    <RadioButton x:Name="PanelToggleThumbs" Tag="thumbs" Style="{StaticResource LeftRailToggle}" IsChecked="True" Checked="OnReaderPanelChecked" ToolTip="缩略图" AutomationProperties.Name="缩略图面板">
+                                    <RadioButton x:Name="PanelToggleThumbs" Tag="thumbs" Style="{StaticResource LeftRailToggle}" IsChecked="True" Checked="OnReaderPanelChecked" Click="OnLeftRailItemClick" ToolTip="缩略图" AutomationProperties.Name="缩略图面板">
                                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8A9;" FontSize="15" />
                                     </RadioButton>
-                                    <RadioButton x:Name="PanelToggleOutline" Tag="outline" Style="{StaticResource LeftRailToggle}" Checked="OnReaderPanelChecked" ToolTip="目录大纲" AutomationProperties.Name="目录面板">
+                                    <RadioButton x:Name="PanelToggleOutline" Tag="outline" Style="{StaticResource LeftRailToggle}" Checked="OnReaderPanelChecked" Click="OnLeftRailItemClick" ToolTip="目录大纲" AutomationProperties.Name="目录面板">
                                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8FD;" FontSize="15" />
                                     </RadioButton>
-                                    <RadioButton x:Name="PanelToggleBookmarks" Tag="bookmarks" Style="{StaticResource LeftRailToggle}" Checked="OnReaderPanelChecked" ToolTip="书签" AutomationProperties.Name="书签面板">
+                                    <RadioButton x:Name="PanelToggleBookmarks" Tag="bookmarks" Style="{StaticResource LeftRailToggle}" Checked="OnReaderPanelChecked" Click="OnLeftRailItemClick" ToolTip="书签" AutomationProperties.Name="书签面板">
                                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE728;" FontSize="15" />
                                     </RadioButton>
-                                    <RadioButton x:Name="PanelToggleSearch" Tag="search" Style="{StaticResource LeftRailToggle}" Checked="OnReaderPanelChecked" ToolTip="搜索 (Ctrl+F)" AutomationProperties.Name="搜索面板">
+                                    <RadioButton x:Name="PanelToggleSearch" Tag="search" Style="{StaticResource LeftRailToggle}" Checked="OnReaderPanelChecked" Click="OnLeftRailItemClick" ToolTip="搜索 (Ctrl+F)" AutomationProperties.Name="搜索面板">
                                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" FontSize="15" />
                                     </RadioButton>
                                 </StackPanel>

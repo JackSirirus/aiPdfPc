@@ -1091,6 +1091,13 @@ class EngineTests(unittest.TestCase):
             self.assertIn("3", txt)
         with self.assertRaisesRegex(engine.UserError, "至少填写"):
             self.run_tool("header_footer", {"headerText": "", "footerText": ""})
+        # 极矮页面（高度 24pt）配 10pt 字号：坐标钳位后明确报空间不足，不静默画到页外
+        short = self.root / "short.pdf"
+        doc = fitz.open()
+        doc.new_page(width=200, height=24)
+        doc.save(short); doc.close()
+        with self.assertRaisesRegex(engine.UserError, "文字放不进所选区域"):
+            self.run_tool("header_footer", {"headerText": "H", "footerText": "F", "divider": "true"}, [short])
 
     def test_v8_flatten_pdf(self):
         if sys.platform != "win32":

@@ -588,20 +588,24 @@ public partial class MainWindow : Window, ISessionRestoreTarget
         StartPage.Visibility = hasTabs ? Visibility.Collapsed : Visibility.Visible;
         TabHostControl.Visibility = hasTabs ? Visibility.Visible : Visibility.Collapsed;
         LeftPanel.Visibility = hasTabs ? Visibility.Visible : Visibility.Collapsed;
-        LeftSplitter.Visibility = hasTabs ? Visibility.Visible : Visibility.Collapsed;
-        LeftPanelColumn.MinWidth = hasTabs ? MinLeftPanelWidth : 0;
+        LeftSplitter.Visibility = hasTabs && !_leftDrawerCollapsed ? Visibility.Visible : Visibility.Collapsed;
+        LeftPanelColumn.MinWidth = hasTabs ? (_leftDrawerCollapsed ? 44 : MinLeftPanelWidth) : 0;
 
         // T6 左栏宽度恢复：显示时套用记忆宽度（不因切标签重置用户拖动值）；隐藏时记住当前宽度。
         if (hasTabs)
         {
-            if (LeftPanelColumn.Width.Value <= 0)
+            if (_leftDrawerCollapsed)
+            {
+                LeftPanelColumn.Width = new GridLength(44);
+            }
+            else if (LeftPanelColumn.Width.Value <= 60)
             {
                 LeftPanelColumn.Width = new GridLength(ClampLeftPanelWidth(_leftPanelWidth));
             }
         }
         else
         {
-            if (LeftPanelColumn.Width.Value > 0)
+            if (!_leftDrawerCollapsed && LeftPanelColumn.Width.Value > 60)
             {
                 _leftPanelWidth = LeftPanelColumn.Width.Value;
             }
@@ -609,10 +613,10 @@ public partial class MainWindow : Window, ISessionRestoreTarget
             LeftPanelColumn.Width = new GridLength(0);
         }
 
-        // 阅读面板仅对文档标签显示（搜索面板本体 T8）
+        // 阅读面板仅对文档标签显示（搜索面板本体 T8）；折叠态隐藏内容区仅留 44px 图标轨
         var documentTabActive = active?.Kind == TabKind.Document;
         ReaderPanelSwitcher.Visibility = documentTabActive ? Visibility.Visible : Visibility.Collapsed;
-        ReaderPanelHost.Visibility = ReaderPanelSwitcher.Visibility;
+        ReaderPanelHost.Visibility = documentTabActive && !_leftDrawerCollapsed ? Visibility.Visible : Visibility.Collapsed;
 
         // T4：文档标签激活 → 左栏四面板挂接该文档（同文档幂等，切换工具标签不丢面板状态）
         if (documentTabActive && active!.FilePath is not null)
@@ -2107,6 +2111,7 @@ public partial class MainWindow : Window, ISessionRestoreTarget
         _preFullscreenTopRow = RootLayout.RowDefinitions[0].Height;
         _preFullscreenStatusRow = RootLayout.RowDefinitions[2].Height;
         _preFullscreenLeftWidth = LeftPanelColumn.Width;
+        _preFullscreenLeftMinWidth = LeftPanelColumn.MinWidth;
         _preFullscreenLeftPanel = LeftPanel.Visibility;
         _preFullscreenLeftSplitter = LeftSplitter.Visibility;
 
@@ -2120,6 +2125,7 @@ public partial class MainWindow : Window, ISessionRestoreTarget
         RootLayout.RowDefinitions[2].Height = new GridLength(0);   // 状态栏
         LeftPanel.Visibility = Visibility.Collapsed;
         LeftSplitter.Visibility = Visibility.Collapsed;
+        LeftPanelColumn.MinWidth = 0;
         LeftPanelColumn.Width = new GridLength(0);
 
         _fullscreen = true;
@@ -2152,6 +2158,7 @@ public partial class MainWindow : Window, ISessionRestoreTarget
         RootLayout.RowDefinitions[2].Height = _preFullscreenStatusRow;
         LeftPanel.Visibility = _preFullscreenLeftPanel;
         LeftSplitter.Visibility = _preFullscreenLeftSplitter;
+        LeftPanelColumn.MinWidth = _preFullscreenLeftMinWidth;
         LeftPanelColumn.Width = _preFullscreenLeftWidth;
 
         WindowStyle = _preFullscreenStyle;
@@ -2443,7 +2450,16 @@ public partial class MainWindow : Window, ISessionRestoreTarget
 
     // ---- V9：左侧 44px 图标轨折叠/展开 + 底栏缩放比例快捷预设 ----
 
+    private double _preFullscreenLeftMinWidth = MinLeftPanelWidth;
     private bool _leftDrawerCollapsed;
+
+    private void OnLeftRailItemClick(object sender, RoutedEventArgs e)
+    {
+        if (_leftDrawerCollapsed)
+        {
+            SetLeftDrawerCollapsed(false);
+        }
+    }
 
     private void OnLeftRailCollapseClick(object sender, RoutedEventArgs e)
     {
@@ -2462,6 +2478,7 @@ public partial class MainWindow : Window, ISessionRestoreTarget
 
             LeftPanelColumn.MinWidth = 44;
             LeftPanelColumn.Width = new GridLength(44);
+            LeftSplitter.Visibility = Visibility.Collapsed;
             ReaderPanelHost.Visibility = Visibility.Collapsed;
             LeftRailCollapseGlyph.Text = "\uE76C";
         }
@@ -2469,6 +2486,11 @@ public partial class MainWindow : Window, ISessionRestoreTarget
         {
             LeftPanelColumn.MinWidth = MinLeftPanelWidth;
             LeftPanelColumn.Width = new GridLength(ClampLeftPanelWidth(_leftPanelWidth));
+            if (TabHost.HasTabs)
+            {
+                LeftSplitter.Visibility = Visibility.Visible;
+            }
+
             if (ReaderPanelSwitcher.Visibility == Visibility.Visible)
             {
                 ReaderPanelHost.Visibility = Visibility.Visible;

@@ -2040,27 +2040,28 @@ def _win_header_footer_pdf(doc, selected, options, dest):
         page = doc[idx]
         rect = page.rect
         margin_x = min(36.0, rect.width * 0.08)
-        band_h = max(fontsize * 1.8, 22.0)
+        top_pad = min(12.0, rect.height * 0.1)
+        band_h = min(max(fontsize * 1.8, 22.0), max(8.0, rect.height * 0.4))
         vals = {"n": str(idx + 1), "total": str(total), "date": today}
         if header_tpl:
             text = header_tpl
             for k, v in vals.items():
                 text = text.replace("{" + k + "}", v)
-            box = fitz.Rect(margin_x, 12.0, rect.width - margin_x, 12.0 + band_h)
+            box = fitz.Rect(margin_x, top_pad, max(margin_x + 1.0, rect.width - margin_x), min(rect.height, top_pad + band_h))
             insert_text(page, box, text, fontsize, (0.28, 0.28, 0.28), align=align_map[align_key])
             if draw_divider:
-                y = 12.0 + band_h + 2.0
-                page.draw_line(fitz.Point(margin_x, y), fitz.Point(rect.width - margin_x, y), color=(0.78, 0.78, 0.78), width=0.5)
+                y = min(rect.height - 2.0, top_pad + band_h + 2.0)
+                page.draw_line(fitz.Point(margin_x, y), fitz.Point(max(margin_x + 1.0, rect.width - margin_x), y), color=(0.78, 0.78, 0.78), width=0.5)
         if footer_tpl:
             text = footer_tpl
             for k, v in vals.items():
                 text = text.replace("{" + k + "}", v)
-            y0 = max(12.0, rect.height - 12.0 - band_h)
-            box = fitz.Rect(margin_x, y0, rect.width - margin_x, rect.height - 8.0)
+            y0 = max(top_pad, rect.height - top_pad - band_h)
+            box = fitz.Rect(margin_x, y0, max(margin_x + 1.0, rect.width - margin_x), max(y0 + 1.0, rect.height - min(8.0, top_pad)))
             insert_text(page, box, text, fontsize, (0.28, 0.28, 0.28), align=align_map[align_key])
             if draw_divider:
-                y = y0 - 2.0
-                page.draw_line(fitz.Point(margin_x, y), fitz.Point(rect.width - margin_x, y), color=(0.78, 0.78, 0.78), width=0.5)
+                y = max(2.0, y0 - 2.0)
+                page.draw_line(fitz.Point(margin_x, y), fitz.Point(max(margin_x + 1.0, rect.width - margin_x), y), color=(0.78, 0.78, 0.78), width=0.5)
     save_pdf(doc, dest)
     return [dest]
 
@@ -2071,7 +2072,10 @@ def _win_flatten_pdf(doc, options, dest):
     flatten_forms = flag(options, "flattenForms")
     if not flatten_annots and not flatten_forms:
         raise UserError("请至少勾选展平批注或展平表单中的一项。")
-    doc.bake(annots=flatten_annots, widgets=flatten_forms)
+    try:
+        doc.bake(annots=flatten_annots, widgets=flatten_forms)
+    except Exception as error:
+        raise UserError("展平 PDF 失败：文档中存在无法固化的注释或表单对象。") from error
     save_pdf(doc, dest)
     return [dest]
 
