@@ -2573,9 +2573,32 @@ public partial class MainWindow : Window, ISessionRestoreTarget
                 CycleColorInversion();
                 break;
             case "reader.draw":
-                if (TabHost.SelectedTab?.Content is Views.Reader.ReaderView readerView)
+                if (TabHost.SelectedTab?.Content is Views.Reader.ReaderView toggleDrawView)
                 {
-                    readerView.ToggleDrawMode();
+                    toggleDrawView.ToggleDrawMode();
+                }
+                else
+                {
+                    SetStatus("请先打开 PDF 文档再进行画布批注");
+                }
+                break;
+            case "reader.draw.ink":
+            case "reader.draw.square":
+            case "reader.draw.circle":
+            case "reader.draw.line":
+            case "reader.draw.arrow":
+            case "reader.draw.stamp":
+                if (TabHost.SelectedTab?.Content is Views.Reader.ReaderView drawView)
+                {
+                    var toolKey = action.ActionId["reader.draw.".Length..];
+                    if (!drawView.EnterDrawTool(toolKey))
+                    {
+                        SetStatus("文档未就绪或已锁定，请先解锁后再批注");
+                    }
+                }
+                else
+                {
+                    SetStatus("请先打开 PDF 文档再进行画布批注");
                 }
                 break;
             case "reader.speech":
@@ -2980,6 +3003,14 @@ public partial class MainWindow : Window, ISessionRestoreTarget
 
         if (e.Key != Key.Escape)
         {
+            return;
+        }
+
+        // V10（H3 窗口级 Esc 兜底）：焦点落在 Ribbon / 侧边栏等阅读区外控件时仍可一键退出绘制模式。
+        if (TabHost.SelectedTab?.Content is Views.Reader.ReaderView { IsDrawModeActive: true } drawingView)
+        {
+            e.Handled = true;
+            drawingView.ExitDrawMode();
             return;
         }
 

@@ -66,4 +66,28 @@ public sealed class RibbonToolbarViewModelTests
         Assert.Equal(vm.Tabs[2], vm.SelectedTab);
         Assert.False(vm.IsCollapsed);
     }
+
+    [Fact]
+    public void AnnotateTab_ExposesAllSixDirectDrawToolActions()
+    {
+        var vm = new RibbonToolbarViewModel();
+        var annotateTab = Assert.Single(vm.Tabs, t => t.Id == "annotate");
+        var actionIds = annotateTab.Groups
+            .SelectMany(g => g.Actions)
+            .Select(a => a.ActionId)
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var expected in new[]
+        {
+            "reader.draw.ink",
+            "reader.draw.square",
+            "reader.draw.circle",
+            "reader.draw.line",
+            "reader.draw.arrow",
+            "reader.draw.stamp",
+        })
+        {
+            Assert.Contains(expected, actionIds);
+        }
+    }
 }

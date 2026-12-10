@@ -812,12 +812,24 @@ public partial class ReaderView : UserControl
 
     // ------------------------------------------------------------ V3 T11（C3）手写/形状绘制
 
-    /// <summary>绘制总开关切换：开启时收起既有浮层/选区，关闭时取消在途绘制。</summary>
+    /// <summary>绘制总开关切换：开启时展开贴顶属性条并关闭手形模式；关闭时取消在途绘制并自动收起。</summary>
     private void OnDrawModeChanged(object sender, RoutedEventArgs e)
     {
         _drawMode = DrawModeToggle.IsChecked == true;
+        if (DrawToolbar is not null)
+        {
+            DrawToolbar.Visibility = _drawMode ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         CancelDrawing();
-        if (_drawMode) CloseAllAndClear();
+        if (_drawMode)
+        {
+            CloseAllAndClear();
+            if (_viewModel is { IsHandToolActive: true })
+            {
+                _viewModel.IsHandToolActive = false;
+            }
+        }
     }
 
     private void OnDrawToolChecked(object sender, RoutedEventArgs e)
@@ -825,9 +837,19 @@ public partial class ReaderView : UserControl
         if (sender is FrameworkElement { Tag: string tool })
         {
             _drawTool = tool;
+            // 防 InitializeComponent 期 NRE：StampOptionsPanel 在 XAML 中位于部分 RadioButton 之后
+            if (StampOptionsPanel is not null)
+            {
+                StampOptionsPanel.Visibility = string.Equals(tool, "stamp", StringComparison.Ordinal)
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+
             CancelDrawing();
         }
     }
+
+    private void OnExitDrawModeClick(object sender, RoutedEventArgs e) => ExitDrawMode();
 
     private void OnDrawColorChecked(object sender, RoutedEventArgs e)
     {
@@ -1249,8 +1271,69 @@ public partial class ReaderView : UserControl
         return null;
     }
 
+    /// <summary>V10：当前是否处于画布绘制批注模式（供 MainWindow 窗口级 Esc 兜底查询）。</summary>
+    public bool IsDrawModeActive => _drawMode || _drawing;
+
+    /// <summary>V10：退出画布绘制模式并收起上下文属性条。</summary>
+    public void ExitDrawMode()
+    {
+        CancelDrawing();
+        if (DrawModeToggle.IsChecked == true)
+        {
+            DrawModeToggle.IsChecked = false;
+        }
+    }
+
     /// <summary>V7：供顶栏 Ribbon「绘制批注」按钮直接开关画布绘制工具条。</summary>
-    public void ToggleDrawMode() => DrawModeToggle.IsChecked = !(DrawModeToggle.IsChecked == true);
+    public void ToggleDrawMode()
+    {
+        if (_viewModel is not { HasDocument: true, IsLocked: false })
+        {
+            return;
+        }
+
+        DrawModeToggle.IsChecked = !(DrawModeToggle.IsChecked == true);
+        if (DrawModeToggle.IsChecked == true)
+        {
+            ScrollHost.Focus();
+        }
+    }
+
+    /// <summary>
+    /// V10：从顶栏 Ribbon 直接进入指定绘制工具（ink / square / circle / line / arrow / stamp）。
+    /// 若当前已处于绘制态且点的是同一工具，则切换退出；锁定/无文档时拒绝进入并返回 false。
+    /// </summary>
+    public bool EnterDrawTool(string toolKey)
+    {
+        if (_viewModel is not { HasDocument: true, IsLocked: false })
+        {
+            return false;
+        }
+
+        if (_drawMode && string.Equals(_drawTool, toolKey, StringComparison.Ordinal))
+        {
+            ExitDrawMode();
+            return true;
+        }
+
+        var targetButton = toolKey switch
+        {
+            "square" => SquareToolButton,
+            "circle" => CircleToolButton,
+            "line" => LineToolButton,
+            "arrow" => ArrowToolButton,
+            "stamp" => StampToolButton,
+            _ => InkToolButton,
+        };
+        targetButton.IsChecked = true;
+        if (DrawModeToggle.IsChecked != true)
+        {
+            DrawModeToggle.IsChecked = true;
+        }
+
+        ScrollHost.Focus();
+        return true;
+    }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
@@ -1303,8 +1386,25 @@ public partial class ReaderView : UserControl
         // V4 Option 3：锁定/解锁会整体替换页项（锁定释放、解锁重建），先收起弹层与选区避免悬空锚点。
         if (e.PropertyName == nameof(ReaderViewModel.IsLocked))
         {
-            CancelDrawing();
+            if (_viewModel?.IsLocked == true)
+            {
+                ExitDrawMode();
+            }
+            else
+            {
+                CancelDrawing();
+            }
+
             CloseAllAndClear();
+            return;
+        }
+
+        // V10（H5 双向互斥）：切换到手形平移时自动退出绘制模式并收起停靠属性条。
+        if (e.PropertyName == nameof(ReaderViewModel.IsHandToolActive)
+            && _viewModel?.IsHandToolActive == true
+            && _drawMode)
+        {
+            ExitDrawMode();
         }
     }
 

@@ -168,12 +168,138 @@
 
     <Grid>
         <Grid.RowDefinitions>
+            <!-- Row 0：V10 按需展开的贴顶绘制批注上下文属性条（默认 Collapsed，不遮挡 PDF 正文） -->
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <!-- ============ V10 贴顶上下文绘制批注条（默认隐藏，从顶栏 Ribbon「批注」触发） ============
+             窄窗下左列自动横向滚动，右列「退出 (Esc)」按钮固定永不被裁切；
+             仅在选中「图章」工具时显示 StampOptionsPanel。 -->
+        <Border x:Name="DrawToolbar"
+                Grid.Row="0"
+                Visibility="Collapsed"
+                Background="{DynamicResource Brush.Sidebar}"
+                BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="0,0,0,1"
+                Padding="12,5"
+                ToolTip="{x:Static reader:ReaderStrings.DrawToolbarToolTip}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ScrollViewer Grid.Column="0"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ToggleButton x:Name="DrawModeToggle"
+                                      Style="{StaticResource DrawModeToggle}"
+                                      Content="{x:Static reader:ReaderStrings.DrawModeLabel}"
+                                      Checked="OnDrawModeChanged"
+                                      Unchecked="OnDrawModeChanged" />
+                        <Border Width="1" Margin="8,4" Background="{DynamicResource Brush.Border}" />
+                        <RadioButton x:Name="InkToolButton"
+                                     Style="{StaticResource DrawChoiceButton}"
+                                     Content="{x:Static reader:ReaderStrings.DrawInkLabel}"
+                                     Tag="ink" GroupName="DrawTool" IsChecked="True"
+                                     Checked="OnDrawToolChecked" />
+                        <RadioButton x:Name="SquareToolButton"
+                                     Style="{StaticResource DrawChoiceButton}"
+                                     Content="{x:Static reader:ReaderStrings.DrawSquareLabel}"
+                                     Tag="square" GroupName="DrawTool" Checked="OnDrawToolChecked" />
+                        <RadioButton x:Name="CircleToolButton"
+                                     Style="{StaticResource DrawChoiceButton}"
+                                     Content="{x:Static reader:ReaderStrings.DrawCircleLabel}"
+                                     Tag="circle" GroupName="DrawTool" Checked="OnDrawToolChecked" />
+                        <RadioButton x:Name="LineToolButton"
+                                     Style="{StaticResource DrawChoiceButton}"
+                                     Content="{x:Static reader:ReaderStrings.DrawLineLabel}"
+                                     Tag="line" GroupName="DrawTool" Checked="OnDrawToolChecked" />
+                        <RadioButton x:Name="ArrowToolButton"
+                                     Style="{StaticResource DrawChoiceButton}"
+                                     Content="{x:Static reader:ReaderStrings.DrawArrowLabel}"
+                                     Tag="arrow" GroupName="DrawTool" Checked="OnDrawToolChecked" />
+                        <RadioButton x:Name="StampToolButton"
+                                     Style="{StaticResource DrawChoiceButton}"
+                                     Content="{x:Static reader:ReaderStrings.DrawStampLabel}"
+                                     Tag="stamp" GroupName="DrawTool" Checked="OnDrawToolChecked" />
+                        <!-- 图章专属参数：仅选中「图章」时显示，其余工具隐藏以节省宽度 -->
+                        <StackPanel x:Name="StampOptionsPanel"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    Visibility="Collapsed">
+                            <ComboBox x:Name="StampPresetBox"
+                                      Width="132"
+                                      Height="26"
+                                      Margin="6,0,0,0"
+                                      VerticalAlignment="Center"
+                                      VerticalContentAlignment="Center"
+                                      ItemsSource="{x:Static annotations:StampPresets.All}"
+                                      DisplayMemberPath="Label"
+                                      SelectedIndex="0"
+                                      SelectionChanged="OnStampPresetChanged"
+                                      ToolTip="{x:Static reader:ReaderStrings.StampPresetToolTip}"
+                                      AutomationProperties.Name="预置图章样式" />
+                            <Button x:Name="StampImageButton"
+                                    Height="26"
+                                    Margin="4,0,0,0"
+                                    Padding="8,0"
+                                    Cursor="Hand"
+                                    Content="{x:Static reader:ReaderStrings.StampPickImage}"
+                                    Click="OnStampImageClick"
+                                    ToolTip="{x:Static reader:ReaderStrings.StampPickImageToolTip}"
+                                    AutomationProperties.Name="选择图章图片" />
+                        </StackPanel>
+                        <Border Width="1" Margin="8,4" Background="{DynamicResource Brush.Border}" />
+                        <TextBlock Text="{x:Static reader:ReaderStrings.DrawColorTitle}"
+                                   Style="{StaticResource FieldHint}"
+                                   VerticalAlignment="Center" />
+                        <RadioButton Style="{StaticResource DrawColorSwatch}"
+                                     Background="#000000" Tag="#000000" GroupName="DrawColor"
+                                     IsChecked="True" Checked="OnDrawColorChecked" ToolTip="黑色" />
+                        <RadioButton Style="{StaticResource DrawColorSwatch}"
+                                     Background="#FFFF00" Tag="#FFFF00" GroupName="DrawColor"
+                                     Checked="OnDrawColorChecked" ToolTip="黄色" />
+                        <RadioButton Style="{StaticResource DrawColorSwatch}"
+                                     Background="#A6E22E" Tag="#A6E22E" GroupName="DrawColor"
+                                     Checked="OnDrawColorChecked" ToolTip="绿色" />
+                        <RadioButton Style="{StaticResource DrawColorSwatch}"
+                                     Background="#5AC8FA" Tag="#5AC8FA" GroupName="DrawColor"
+                                     Checked="OnDrawColorChecked" ToolTip="蓝色" />
+                        <RadioButton Style="{StaticResource DrawColorSwatch}"
+                                     Background="#FF9EC4" Tag="#FF9EC4" GroupName="DrawColor"
+                                     Checked="OnDrawColorChecked" ToolTip="粉色" />
+                        <Border Width="1" Margin="8,4" Background="{DynamicResource Brush.Border}" />
+                        <TextBlock Text="{x:Static reader:ReaderStrings.DrawWidthTitle}"
+                                   Style="{StaticResource FieldHint}"
+                                   VerticalAlignment="Center" />
+                        <RadioButton Style="{StaticResource DrawChoiceButton}"
+                                     Content="{x:Static reader:ReaderStrings.DrawThinLabel}"
+                                     Tag="1" GroupName="DrawWidth" Checked="OnDrawWidthChecked" />
+                        <RadioButton Style="{StaticResource DrawChoiceButton}"
+                                     Content="{x:Static reader:ReaderStrings.DrawMidLabel}"
+                                     Tag="2" GroupName="DrawWidth" IsChecked="True" Checked="OnDrawWidthChecked" />
+                        <RadioButton Style="{StaticResource DrawChoiceButton}"
+                                     Content="{x:Static reader:ReaderStrings.DrawThickLabel}"
+                                     Tag="4" GroupName="DrawWidth" Checked="OnDrawWidthChecked" />
+                    </StackPanel>
+                </ScrollViewer>
+                <Button Grid.Column="1"
+                        Height="26"
+                        Margin="10,0,0,0"
+                        Padding="10,0"
+                        Style="{StaticResource SecondaryButton}"
+                        Content="退出 (Esc)"
+                        Click="OnExitDrawModeClick"
+                        ToolTip="退出绘制批注模式并收起属性条 (Esc)"
+                        AutomationProperties.Name="退出绘制批注" />
+            </Grid>
+        </Border>
+
         <!-- ============ 阅读区 ============ -->
-        <Grid Grid.Row="0">
+        <Grid Grid.Row="1">
 
             <!-- 空态（无文档） -->
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -574,98 +700,7 @@
                     Background="{Binding EyeCareOverlayBrush}"
                     Visibility="{Binding HasDocument, Converter={StaticResource BoolToVisibility}}" />
 
-            <!-- ============ V3 T11（C3）手写/形状绘制工具栏 ============
-                 默认关闭（DrawModeToggle 未选），不影响既有「选中文字 → 高亮/笔记」浮菜单；
-                 开启后在页面上拖拽绘制，可删除/改色（复用悬停操作条）。 -->
-            <Border x:Name="DrawToolbar"
-                    Style="{StaticResource DrawToolbarPanel}"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    Margin="0,12,12,0"
-                    Padding="8,6"
-                    Panel.ZIndex="6"
-                    ToolTip="{x:Static reader:ReaderStrings.DrawToolbarToolTip}">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <ToggleButton x:Name="DrawModeToggle"
-                                  Style="{StaticResource DrawModeToggle}"
-                                  Content="{x:Static reader:ReaderStrings.DrawModeLabel}"
-                                  Checked="OnDrawModeChanged"
-                                  Unchecked="OnDrawModeChanged" />
-                    <Border Width="1" Margin="6,4" Background="{DynamicResource Brush.Border}" />
-                    <RadioButton Style="{StaticResource DrawChoiceButton}"
-                                 Content="{x:Static reader:ReaderStrings.DrawInkLabel}"
-                                 Tag="ink" GroupName="DrawTool" IsChecked="True"
-                                 Checked="OnDrawToolChecked" />
-                    <RadioButton Style="{StaticResource DrawChoiceButton}"
-                                 Content="{x:Static reader:ReaderStrings.DrawSquareLabel}"
-                                 Tag="square" GroupName="DrawTool" Checked="OnDrawToolChecked" />
-                    <RadioButton Style="{StaticResource DrawChoiceButton}"
-                                 Content="{x:Static reader:ReaderStrings.DrawCircleLabel}"
-                                 Tag="circle" GroupName="DrawTool" Checked="OnDrawToolChecked" />
-                    <RadioButton Style="{StaticResource DrawChoiceButton}"
-                                 Content="{x:Static reader:ReaderStrings.DrawLineLabel}"
-                                 Tag="line" GroupName="DrawTool" Checked="OnDrawToolChecked" />
-                    <RadioButton Style="{StaticResource DrawChoiceButton}"
-                                 Content="{x:Static reader:ReaderStrings.DrawArrowLabel}"
-                                 Tag="arrow" GroupName="DrawTool" Checked="OnDrawToolChecked" />
-                    <!-- V4 T4：图章（拖拽确定位置与大小）。预置 14 种，或选一张图片作图片图章。 -->
-                    <RadioButton x:Name="StampToolButton"
-                                 Style="{StaticResource DrawChoiceButton}"
-                                 Content="{x:Static reader:ReaderStrings.DrawStampLabel}"
-                                 Tag="stamp" GroupName="DrawTool" Checked="OnDrawToolChecked" />
-                    <ComboBox x:Name="StampPresetBox"
-                              Width="132"
-                              Height="26"
-                              Margin="4,0,0,0"
-                              VerticalAlignment="Center"
-                              VerticalContentAlignment="Center"
-                              ItemsSource="{x:Static annotations:StampPresets.All}"
-                              DisplayMemberPath="Label"
-                              SelectedIndex="0"
-                              SelectionChanged="OnStampPresetChanged"
-                              ToolTip="{x:Static reader:ReaderStrings.StampPresetToolTip}" />
-                    <Button x:Name="StampImageButton"
-                            Height="26"
-                            Margin="4,0,0,0"
-                            Padding="8,0"
-                            Cursor="Hand"
-                            Content="{x:Static reader:ReaderStrings.StampPickImage}"
-                            Click="OnStampImageClick"
-                            ToolTip="{x:Static reader:ReaderStrings.StampPickImageToolTip}" />
-                    <Border Width="1" Margin="6,4" Background="{DynamicResource Brush.Border}" />
-                    <TextBlock Text="{x:Static reader:ReaderStrings.DrawColorTitle}"
-                               Style="{StaticResource FieldHint}"
-                               VerticalAlignment="Center" />
-                    <RadioButton Style="{StaticResource DrawColorSwatch}"
-                                 Background="#000000" Tag="#000000" GroupName="DrawColor"
-                                 IsChecked="True" Checked="OnDrawColorChecked" ToolTip="黑色" />
-                    <RadioButton Style="{StaticResource DrawColorSwatch}"
-                                 Background="#FFFF00" Tag="#FFFF00" GroupName="DrawColor"
-                                 Checked="OnDrawColorChecked" ToolTip="黄色" />
-                    <RadioButton Style="{StaticResource DrawColorSwatch}"
-                                 Background="#A6E22E" Tag="#A6E22E" GroupName="DrawColor"
-                                 Checked="OnDrawColorChecked" ToolTip="绿色" />
-                    <RadioButton Style="{StaticResource DrawColorSwatch}"
-                                 Background="#5AC8FA" Tag="#5AC8FA" GroupName="DrawColor"
-                                 Checked="OnDrawColorChecked" ToolTip="蓝色" />
-                    <RadioButton Style="{StaticResource DrawColorSwatch}"
-                                 Background="#FF9EC4" Tag="#FF9EC4" GroupName="DrawColor"
-                                 Checked="OnDrawColorChecked" ToolTip="粉色" />
-                    <Border Width="1" Margin="6,4" Background="{DynamicResource Brush.Border}" />
-                    <TextBlock Text="{x:Static reader:ReaderStrings.DrawWidthTitle}"
-                               Style="{StaticResource FieldHint}"
-                               VerticalAlignment="Center" />
-                    <RadioButton Style="{StaticResource DrawChoiceButton}"
-                                 Content="{x:Static reader:ReaderStrings.DrawThinLabel}"
-                                 Tag="1" GroupName="DrawWidth" Checked="OnDrawWidthChecked" />
-                    <RadioButton Style="{StaticResource DrawChoiceButton}"
-                                 Content="{x:Static reader:ReaderStrings.DrawMidLabel}"
-                                 Tag="2" GroupName="DrawWidth" IsChecked="True" Checked="OnDrawWidthChecked" />
-                    <RadioButton Style="{StaticResource DrawChoiceButton}"
-                                 Content="{x:Static reader:ReaderStrings.DrawThickLabel}"
-                                 Tag="4" GroupName="DrawWidth" Checked="OnDrawWidthChecked" />
-                </StackPanel>
-            </Border>
+            <!-- V10：原悬浮 DrawToolbar 已移至根 Grid.Row=0 作为非遮挡贴顶上下文条 -->
 
             <!-- ============ V4 T8 朗读条（左下）============
                  系统本地语音合成（System.Speech），不联网、不上传文本；无可用语音时由宿主禁用并提示。
@@ -1067,7 +1102,7 @@
         </Grid>
 
         <!-- ============ 错误条（ST-06 加载失败 / 渲染失败汇总） ============ -->
-        <Border Grid.Row="1"
+        <Border Grid.Row="2"
                 Background="{DynamicResource Brush.FieldBackground}"
                 BorderBrush="{DynamicResource Brush.Border}"
                 BorderThickness="0,1,0,0"

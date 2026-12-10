@@ -112,7 +112,12 @@ public sealed partial class RibbonToolbarViewModel : ObservableObject
         [
             new("标记与绘制",
             [
-                new("reader.draw", "绘制批注", "\uE70F", "开启/关闭画布自由绘制、图形与图章工具条"),
+                new("reader.draw.ink", "手写", "\uE76D", "自由手写画笔批注（再次点击或按 Esc 退出）"),
+                new("reader.draw.square", "矩形", "\uE739", "在页面拖拽绘制矩形框批注"),
+                new("reader.draw.circle", "圆形", "\uEA3A", "在页面拖拽绘制椭圆/圆形批注"),
+                new("reader.draw.line", "直线", "\uE94F", "在页面拖拽绘制直线批注"),
+                new("reader.draw.arrow", "箭头", "\uE72A", "在页面拖拽绘制箭头批注"),
+                new("reader.draw.stamp", "图章", "\uE734", "盖预置图章或自定义图片图章"),
                 new("reader.bookmark", "收藏页", "\uE728", "将当前页加入书签 (Ctrl+B)"),
             ]),
             new("导出与审阅",
